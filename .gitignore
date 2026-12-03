@@ -8,3 +8,11 @@ coverage/
 !.env.example
 .vercel
 .env*.local
+
+# Never commit private keys
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+id_ecdsa*
+"# Press Enter for default location*"
