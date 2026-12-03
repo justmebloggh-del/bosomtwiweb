@@ -8,7 +8,7 @@ import 'dotenv/config';
 import { createClient } from '@supabase/supabase-js';
 
 const BASE = 'https://bosomtwiweb.com';
-const STATIC_PATHS = ['', '/trending', '/videos', '/live', '/archives', '/advertise', '/community', '/contact', '/submit', '/privacy', '/terms'];
+const STATIC_PATHS = ['', '/trending', '/videos', '/live', '/archives', '/advertise', '/community', '/contact', '/submit', '/privacy', '/terms', '/about', '/factcheck', '/editorials', '/podcasts', '/careers', '/directory'];
 
 const url = process.env.VITE_SUPABASE_URL;
 const key = process.env.VITE_SUPABASE_ANON_KEY;

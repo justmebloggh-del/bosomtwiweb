@@ -15,6 +15,7 @@
 // (Facebook/WhatsApp/X) see per-article metadata without a full SSR
 // framework migration. The React app still mounts and hydrates normally
 // on top of this HTML.
+import { buildFeed, buildNewsSitemap, buildSitemap } from './src/lib/feeds';
 import {
   articleHead,
   categoryHead,
@@ -33,8 +34,15 @@ import {
 // with a dot, plus /assets/) are excluded so they bypass the middleware.
 // Paths nothing below claims get a real 404.
 export const config = {
-  matcher: ['/((?!assets/|.*\\.).+)'],
+  matcher: ['/((?!assets/|.*\\.).+)', '/sitemap.xml', '/news-sitemap.xml', '/feed.xml'],
 };
+
+const FEED_BUILDERS: Record<string, { build: () => Promise<string | null>; type: string }> = {
+  '/sitemap.xml': { build: buildSitemap, type: 'application/xml; charset=utf-8' },
+  '/news-sitemap.xml': { build: buildNewsSitemap, type: 'application/xml; charset=utf-8' },
+  '/feed.xml': { build: buildFeed, type: 'application/rss+xml; charset=utf-8' },
+};
+const FEED_CACHE = 'public, s-maxage=300, stale-while-revalidate=3600';
 
 const LIVE_CACHE = 's-maxage=300, stale-while-revalidate=86400';
 const NOT_FOUND_CACHE = 's-maxage=60, stale-while-revalidate=300';
@@ -42,6 +50,16 @@ const NOT_FOUND_CACHE = 's-maxage=60, stale-while-revalidate=300';
 export default async function middleware(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const pathname = normalizePath(url.pathname);
+
+  // Sitemaps and feed are built live from Supabase (cached a few minutes) so
+  // new stories appear without a redeploy. If the build fails, fall through
+  // to the static file generated at deploy time (x-middleware-next = pass).
+  const feed = FEED_BUILDERS[pathname];
+  if (feed) {
+    const body = await feed.build();
+    if (body) return new Response(body, { status: 200, headers: { 'content-type': feed.type, 'cache-control': FEED_CACHE } });
+    return new Response(null, { headers: { 'x-middleware-next': '1' } });
+  }
 
   const redirectTo = PATH_REDIRECTS[pathname];
   if (redirectTo) {
