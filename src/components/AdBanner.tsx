@@ -88,28 +88,28 @@ export default function AdBanner({ size = 'rectangle', className = '', customAd 
   if (size === 'leaderboard') {
     return (
       <div className={`w-full bg-gradient-to-r ${ad.bg} dark:bg-none dark:bg-news-card border border-gray-200 dark:border-news-border rounded-xl overflow-hidden relative group hover:shadow-lg transition-all ${className}`}>
-        <div className="flex items-center justify-between px-8 py-5">
-          <div className="flex items-center space-x-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-4 sm:px-8 py-4 sm:py-5">
+          <div className="flex items-center space-x-4 sm:space-x-6 min-w-0">
             <AdLogo logo={ad.logo} size="lg" />
-            <div>
+            <div className="min-w-0">
               <p className="text-[9px] font-black uppercase tracking-widest text-gray-400 dark:text-news-muted mb-0.5">
                 Sponsored • {ad.label}
               </p>
-              <h4 className="font-heading text-xl font-black text-gray-800 dark:text-news-text leading-tight">{ad.brand}</h4>
+              <h4 className="font-heading text-lg sm:text-xl font-black text-gray-800 dark:text-news-text leading-tight break-words">{ad.brand}</h4>
               <p className="text-sm text-gray-500 dark:text-news-muted font-medium italic">{ad.tagline}</p>
             </div>
           </div>
           <a
             href={(ad as any).ctaUrl || '#'}
             target="_blank" rel="sponsored noopener noreferrer"
-            className="flex items-center space-x-2 px-6 py-3 rounded-lg font-black text-[11px] uppercase tracking-widest text-white transition-all hover:opacity-80 whitespace-nowrap"
+            className="flex items-center justify-center space-x-2 px-6 py-3 rounded-lg font-black text-[11px] w-full sm:w-auto uppercase tracking-widest text-white transition-all hover:opacity-80 whitespace-nowrap"
             style={{ backgroundColor: ad.accent }}
           >
             <span>{ad.cta}</span>
             <ExternalLink size={12} />
           </a>
         </div>
-        <div className="absolute top-2 right-20 text-[8px] font-bold uppercase tracking-widest text-gray-300">Ad</div>
+        <div className="absolute top-2 right-4 sm:right-20 text-[8px] font-bold uppercase tracking-widest text-gray-300">Ad</div>
       </div>
     );
   }
@@ -117,8 +117,8 @@ export default function AdBanner({ size = 'rectangle', className = '', customAd 
   if (size === 'wide') {
     return (
       <div className={`w-full bg-gradient-to-r ${ad.bg} dark:bg-none dark:bg-news-card border border-gray-200 dark:border-news-border rounded-xl overflow-hidden relative group hover:shadow-md transition-all ${className}`}>
-        <div className="px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-4">
+        <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-center space-x-4 min-w-0">
             <AdLogo logo={ad.logo} size="sm" />
             <div>
               <p className="text-[8px] font-black uppercase tracking-widest text-gray-400 dark:text-news-muted">Sponsored</p>
@@ -128,7 +128,7 @@ export default function AdBanner({ size = 'rectangle', className = '', customAd 
           <a
             href={(ad as any).ctaUrl || '#'}
             target="_blank" rel="sponsored noopener noreferrer"
-            className="px-4 py-2 rounded-lg font-black text-[10px] uppercase tracking-widest text-white hover:opacity-80 transition-all whitespace-nowrap"
+            className="px-4 py-2 rounded-lg font-black text-[10px] uppercase tracking-widest text-white hover:opacity-80 transition-all whitespace-nowrap text-center w-full sm:w-auto"
             style={{ backgroundColor: ad.accent }}
           >
             {ad.cta}

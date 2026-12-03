@@ -30,14 +30,14 @@ export default function CookieConsentBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[150] p-4 sm:p-6 flex justify-center pointer-events-none">
+    <div className="fixed inset-x-0 bottom-0 z-[150] p-2 sm:p-6 flex justify-center pointer-events-none">
       <div className="pointer-events-auto w-full max-w-2xl bg-news-card border border-news-border rounded-2xl shadow-2xl overflow-hidden">
-        <div className="p-5 sm:p-6">
-          <div className="flex items-start gap-3 mb-4">
+        <div className="p-4 sm:p-6">
+          <div className="flex items-start gap-3 mb-3 sm:mb-4">
             <Cookie size={18} className="text-ashanti-gold shrink-0 mt-0.5" />
             <div>
               <h2 className="font-heading font-black text-news-text text-sm">We use cookies</h2>
-              <p className="text-news-muted text-xs leading-relaxed mt-1">
+              <p className="text-news-muted text-[11px] sm:text-xs leading-snug sm:leading-relaxed mt-1">
                 We use cookies for site analytics and to show relevant ads. Choose what you're comfortable
                 with below — you can change this anytime via "Cookie Settings" in the footer. See our{' '}
                 <span className="underline">Privacy Policy</span> for details.
@@ -81,11 +81,11 @@ export default function CookieConsentBanner() {
             </div>
           ) : null}
 
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2">
             {managing ? (
               <button
                 onClick={() => choose(draft)}
-                className="px-5 py-2.5 bg-ashanti-gold text-black rounded-xl font-black text-[11px] uppercase tracking-widest hover:opacity-90 transition-all"
+                className="px-4 sm:px-5 py-2 sm:py-2.5 bg-ashanti-gold text-black rounded-xl font-black text-[10px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest hover:opacity-90 transition-all"
               >
                 Save Preferences
               </button>
@@ -93,19 +93,19 @@ export default function CookieConsentBanner() {
               <>
                 <button
                   onClick={() => choose({ analytics: true, ads: true })}
-                  className="px-5 py-2.5 bg-ashanti-gold text-black rounded-xl font-black text-[11px] uppercase tracking-widest hover:opacity-90 transition-all"
+                  className="px-4 sm:px-5 py-2 sm:py-2.5 bg-ashanti-gold text-black rounded-xl font-black text-[10px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest hover:opacity-90 transition-all"
                 >
                   Accept All
                 </button>
                 <button
                   onClick={() => choose({ analytics: false, ads: false })}
-                  className="px-5 py-2.5 bg-news-bg border border-news-border text-news-text rounded-xl font-black text-[11px] uppercase tracking-widest hover:border-ashanti-gold transition-all"
+                  className="px-4 sm:px-5 py-2 sm:py-2.5 bg-news-bg border border-news-border text-news-text rounded-xl font-black text-[10px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest hover:border-ashanti-gold transition-all"
                 >
                   Necessary Only
                 </button>
                 <button
                   onClick={() => setManaging(true)}
-                  className="px-5 py-2.5 text-news-muted hover:text-ashanti-gold rounded-xl font-black text-[11px] uppercase tracking-widest transition-all"
+                  className="px-4 sm:px-5 py-2 sm:py-2.5 text-news-muted hover:text-ashanti-gold rounded-xl font-black text-[10px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest transition-all"
                 >
                   Manage Preferences
                 </button>
