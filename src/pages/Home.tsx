@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase, optimizedImageUrl } from '../lib/supabase';
 import ArticleCard from '../components/ArticleCard';
+import ArticleLink from '../components/ArticleLink';
 import AdBanner from '../components/AdBanner';
 import { Article } from '../types';
 import { motion, AnimatePresence } from 'motion/react';
@@ -73,7 +74,8 @@ function CategorySection({ cat, articles, onArticleClick, onCategoryClick }: {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Lead story */}
-          <div className="lg:col-span-2 cursor-pointer group" onClick={() => onArticleClick(lead)}>
+          <div className="relative lg:col-span-2 cursor-pointer group" onClick={() => onArticleClick(lead)}>
+<ArticleLink article={lead} />
             <div className="relative overflow-hidden rounded-2xl aspect-[16/9] bg-gray-200 mb-4">
               <img src={optimizedImageUrl(lead.image, 900)} alt={lead.title} loading="lazy"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
@@ -99,7 +101,8 @@ function CategorySection({ cat, articles, onArticleClick, onCategoryClick }: {
           <div className="flex flex-col gap-5">
             {rest.slice(0, 3).map(a => (
               <div key={a.id} onClick={() => onArticleClick(a)}
-                className="group cursor-pointer flex gap-4 items-start p-3 rounded-xl hover:bg-brand-surface transition-colors">
+                className="relative group cursor-pointer flex gap-4 items-start p-3 rounded-xl hover:bg-brand-surface transition-colors">
+<ArticleLink article={a} />
                 <div className="w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-gray-100">
                   <img src={optimizedImageUrl(a.image, 160)} alt={a.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                 </div>
@@ -194,6 +197,7 @@ function HeroSlider({ articles, onArticleClick }: { articles: Article[]; onArtic
           transition={{ duration: 0.7, ease: 'easeInOut' }}
           className="relative aspect-[21/9] md:aspect-[3/1] lg:aspect-[4/1.2] cursor-pointer"
           onClick={() => onArticleClick(slide)}>
+<ArticleLink article={slide} />
           <img src={optimizedImageUrl(slide.image, 1600, 80)} alt={slide.title} loading="eager" fetchPriority="high" className="w-full h-full object-cover opacity-60" />
           <div className="news-banner-overlay absolute inset-0" />
 
@@ -417,7 +421,7 @@ export default function Home({ onArticleClick, articles, onCategoryClick, onNavi
           <SectionHeader title="Featured Stories" category="" onSeeAll={() => onCategoryClick('')} />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {featuredArticles.map(a => (
-              <div key={a.id} onClick={() => onArticleClick(a)} className="cursor-pointer card-hover">
+              <div key={a.id} onClick={() => onArticleClick(a)} className="relative cursor-pointer card-hover">
                 <ArticleCard article={a} variant="medium" />
               </div>
             ))}
@@ -468,7 +472,8 @@ export default function Home({ onArticleClick, articles, onCategoryClick, onNavi
             <div className="space-y-4">
               {mostRead.map((a, i) => (
                 <div key={a.id} onClick={() => onArticleClick(a)}
-                  className="group cursor-pointer flex items-start gap-4 p-3 rounded-xl hover:bg-news-card transition-colors border border-transparent hover:border-news-border">
+                  className="relative group cursor-pointer flex items-start gap-4 p-3 rounded-xl hover:bg-news-card transition-colors border border-transparent hover:border-news-border">
+<ArticleLink article={a} />
                   <span className="font-heading text-3xl font-bold text-ashanti-gold/20 group-hover:text-ashanti-gold/40 transition-colors leading-none shrink-0 w-8 text-center">
                     {String(i + 1).padStart(2, '0')}
                   </span>
@@ -503,7 +508,8 @@ export default function Home({ onArticleClick, articles, onCategoryClick, onNavi
             <SectionHeader title="Video News" category="videos" onSeeAll={() => onNavigate?.('videos')} />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {videoArticles.slice(0, 6).map(a => (
-                <div key={a.id} onClick={() => onArticleClick(a)} className="cursor-pointer group card-hover">
+                <div key={a.id} onClick={() => onArticleClick(a)} className="relative cursor-pointer group card-hover">
+<ArticleLink article={a} />
                   <div className="relative rounded-xl overflow-hidden aspect-video bg-black mb-3">
                     <img src={optimizedImageUrl(a.image, 500)} alt={a.title} loading="lazy" className="w-full h-full object-cover opacity-70 group-hover:opacity-90 transition-opacity" />
                     <div className="absolute inset-0 flex items-center justify-center">
@@ -565,7 +571,7 @@ export default function Home({ onArticleClick, articles, onCategoryClick, onNavi
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredArticles.flatMap((article, index) => {
                   const items = [
-                    <div key={article.id} onClick={() => onArticleClick(article)} className="cursor-pointer card-hover">
+                    <div key={article.id} onClick={() => onArticleClick(article)} className="relative cursor-pointer card-hover">
                       <ArticleCard article={article} variant="medium" />
                     </div>,
                   ];
@@ -594,7 +600,8 @@ export default function Home({ onArticleClick, articles, onCategoryClick, onNavi
               <div className="space-y-4">
                 {editorPicks.map((a) => (
                   <div key={a.id} onClick={() => onArticleClick(a)}
-                    className="group cursor-pointer flex gap-3 p-2.5 rounded-xl hover:bg-brand-surface transition-colors">
+                    className="relative group cursor-pointer flex gap-3 p-2.5 rounded-xl hover:bg-brand-surface transition-colors">
+<ArticleLink article={a} />
                     <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0">
                       <img src={optimizedImageUrl(a.image, 150)} alt={a.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                     </div>

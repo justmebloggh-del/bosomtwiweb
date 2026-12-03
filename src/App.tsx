@@ -173,15 +173,40 @@ export default function App() {
   useEffect(() => {
     const path = window.location.pathname;
     const m = path.match(/^\/article\/(.+)/);
-    if (m) setPendingSlug(decodeURIComponent(m[1]));
+    if (m) { setPendingSlug(decodeURIComponent(m[1])); return; }
+    if (path.startsWith('/category/')) {
+      setActiveCategory(decodeURIComponent(path.replace('/category/', '').replace(/\/$/, '')));
+      setCurrentPage('category');
+      return;
+    }
+    // Direct visits to static pages (/about, /factcheck, ...) used to fall
+    // through to the homepage; open the matching page instead.
+    const slug = path.replace(/^\/|\/$/g, '');
+    const direct: Page[] = ['privacy','terms','advertise','trending','videos','live','archives','community','contact','submit','about','careers','podcasts','editorials','factcheck','directory'];
+    if (direct.includes(slug as Page)) setCurrentPage(slug as Page);
   }, []);
 
   // Resolve pending slug once articles are available
   useEffect(() => {
     if (!pendingSlug || articles.length === 0) return;
     const article = articles.find(a => a.slug === pendingSlug);
-    if (article) openArticle(article);
+    if (article) {
+      openArticle(article);
+      setPendingSlug(null);
+      return;
+    }
+    // Not in the list: it may be an old slug that was renamed. Follow the
+    // slug_redirects table (the edge middleware does the same with a 301).
+    const slug = pendingSlug;
     setPendingSlug(null);
+    supabase.from('slug_redirects').select('new_slug').eq('old_slug', slug).limit(1).then(({ data }) => {
+      const target = data?.[0]?.new_slug as string | undefined;
+      const renamed = target ? articles.find(a => a.slug === target) : undefined;
+      if (renamed) {
+        history.replaceState(null, '', '/article/' + encodeURIComponent(renamed.slug));
+        openArticle(renamed);
+      }
+    }, () => {});
   }, [articles, pendingSlug]);
 
   // Browser back/forward

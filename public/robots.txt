@@ -3,5 +3,5 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://www.bosomtwiweb.com/sitemap.xml
-Sitemap: https://www.bosomtwiweb.com/news-sitemap.xml
+Sitemap: https://bosomtwiweb.com/sitemap.xml
+Sitemap: https://bosomtwiweb.com/news-sitemap.xml

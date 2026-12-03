@@ -42,7 +42,7 @@ export default function CategoryPage({
   useEffect(() => {
     const prevTitle = document.title;
     document.title = `${category} | Bosomtwi Web`;
-    const canonicalUrl = `https://www.bosomtwiweb.com/category/${encodeURIComponent(category)}`;
+    const canonicalUrl = `https://bosomtwiweb.com/category/${encodeURIComponent(category)}`;
 
     const prevValues = new Map<string, string | null>();
     function setMeta(selector: string, attr: string, value: string) {
@@ -131,7 +131,7 @@ export default function CategoryPage({
         ) : (
           <>
             {hero && (
-              <div className="mb-12 cursor-pointer" onClick={() => onArticleClick(hero)}>
+              <div className="relative mb-12 cursor-pointer" onClick={() => onArticleClick(hero)}>
                 <ArticleCard article={hero} variant="large" />
               </div>
             )}
@@ -141,7 +141,7 @@ export default function CategoryPage({
             {secondary.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-12">
                 {secondary.map(article => (
-                  <div key={article.id} onClick={() => onArticleClick(article)} className="cursor-pointer">
+                  <div key={article.id} onClick={() => onArticleClick(article)} className="relative cursor-pointer">
                     <ArticleCard article={article} variant="medium" />
                   </div>
                 ))}
@@ -159,7 +159,7 @@ export default function CategoryPage({
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
                   {rest.flatMap((article, i) => {
                     const items = [
-                      <div key={article.id} onClick={() => onArticleClick(article)} className="cursor-pointer">
+                      <div key={article.id} onClick={() => onArticleClick(article)} className="relative cursor-pointer">
                         <ArticleCard article={article} variant="medium" />
                       </div>,
                     ];

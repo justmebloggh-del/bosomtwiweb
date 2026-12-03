@@ -1,6 +1,7 @@
 import { Article } from '../types';
 import { Clock, ArrowUpRight, Play } from 'lucide-react';
 import { optimizedImageUrl } from '../lib/supabase';
+import ArticleLink from './ArticleLink';
 
 interface ArticleCardProps {
   article: Article;
@@ -21,6 +22,7 @@ export default function ArticleCard({ article, variant = 'medium' }: ArticleCard
   if (variant === 'cinematic') {
     return (
       <div className="group relative h-[500px] overflow-hidden cursor-pointer bg-gray-200 rounded-2xl">
+        <ArticleLink article={article} />
         <img src={optimizedImageUrl(article.image, 1200)} alt={article.title} loading="lazy"
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-70" />
         <div className="news-banner-overlay absolute inset-0 rounded-2xl" />
@@ -49,6 +51,7 @@ export default function ArticleCard({ article, variant = 'medium' }: ArticleCard
   if (variant === 'large') {
     return (
       <div className="group relative h-[500px] overflow-hidden cursor-pointer bg-gray-200 rounded-2xl">
+        <ArticleLink article={article} />
         <img src={optimizedImageUrl(article.image, 1200)} alt={article.title} loading="lazy"
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-65" />
         <div className="news-banner-overlay absolute inset-0 rounded-2xl" />
@@ -71,7 +74,8 @@ export default function ArticleCard({ article, variant = 'medium' }: ArticleCard
   // ── List ─────────────────────────────────────────────────────
   if (variant === 'list') {
     return (
-      <div className="flex gap-4 items-start group cursor-pointer border-b border-news-border pb-5 last:border-0">
+      <div className="relative flex gap-4 items-start group cursor-pointer border-b border-news-border pb-5 last:border-0">
+        <ArticleLink article={article} />
         <div className="w-24 h-24 rounded-xl shrink-0 overflow-hidden bg-brand-surface border border-news-border">
           <img src={optimizedImageUrl(article.image, 200)} loading="lazy" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 opacity-90 group-hover:opacity-100" alt={article.title} />
         </div>
@@ -92,7 +96,8 @@ export default function ArticleCard({ article, variant = 'medium' }: ArticleCard
   // ── Small ────────────────────────────────────────────────────
   if (variant === 'small') {
     return (
-      <div className="group cursor-pointer flex gap-3">
+      <div className="relative group cursor-pointer flex gap-3">
+        <ArticleLink article={article} />
         <div className="w-16 h-16 rounded-lg shrink-0 overflow-hidden bg-brand-surface">
           <img src={optimizedImageUrl(article.image, 150)} loading="lazy" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt={article.title} />
         </div>
@@ -108,7 +113,8 @@ export default function ArticleCard({ article, variant = 'medium' }: ArticleCard
 
   // ── Medium (default) — premium card ─────────────────────────
   return (
-    <div className="bg-news-card rounded-2xl overflow-hidden border border-news-border card-glass hover:border-ashanti-gold/50 group cursor-pointer flex flex-col h-full">
+    <div className="relative bg-news-card rounded-2xl overflow-hidden border border-news-border card-glass hover:border-ashanti-gold/50 group cursor-pointer flex flex-col h-full">
+      <ArticleLink article={article} />
       <div className="relative overflow-hidden bg-gray-100" style={{ aspectRatio: '16/9' }}>
         <img src={optimizedImageUrl(article.image, 600)} alt={article.title} loading="lazy"
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-90 group-hover:opacity-100" />

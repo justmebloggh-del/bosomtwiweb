@@ -560,7 +560,7 @@ app.post('/api/submit-story', async (req, res) => {
 // — Sitemap (dev mirror of scripts/generate-sitemap.mjs — see that file for
 // the version that actually ships in the production static build)
 app.get('/sitemap.xml', async (req, res) => {
-  const BASE = 'https://www.bosomtwiweb.com';
+  const BASE = 'https://bosomtwiweb.com';
   const STATIC = ['', '/trending', '/videos', '/live', '/archives', '/advertise', '/community', '/contact', '/submit', '/privacy', '/terms'];
 
   let articles: any[] = [];
@@ -601,8 +601,8 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://www.bosomtwiweb.com/sitemap.xml
-Sitemap: https://www.bosomtwiweb.com/news-sitemap.xml
+Sitemap: https://bosomtwiweb.com/sitemap.xml
+Sitemap: https://bosomtwiweb.com/news-sitemap.xml
 `);
 });
 

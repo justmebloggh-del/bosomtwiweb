@@ -5,7 +5,7 @@ import path from 'path';
 import 'dotenv/config';
 import { createClient } from '@supabase/supabase-js';
 
-const BASE = 'https://www.bosomtwiweb.com';
+const BASE = 'https://bosomtwiweb.com';
 const SITE_NAME = 'Bosomtwi Web';
 const MAX_ITEMS = 50;
 

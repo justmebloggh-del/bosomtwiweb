@@ -12,7 +12,7 @@ import path from 'path';
 import 'dotenv/config';
 import { createClient } from '@supabase/supabase-js';
 
-const BASE = 'https://www.bosomtwiweb.com';
+const BASE = 'https://bosomtwiweb.com';
 const PUBLICATION_NAME = 'Bosomtwi Web';
 const PUBLICATION_LANGUAGE = 'en';
 const WINDOW_MS = 48 * 60 * 60 * 1000;

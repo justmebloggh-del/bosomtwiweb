@@ -6,7 +6,7 @@
 // no fs) to stay safe in either place.
 import { CATEGORY_DESCRIPTIONS } from './categoryMeta';
 
-export const SITE_URL = 'https://www.bosomtwiweb.com';
+export const SITE_URL = 'https://bosomtwiweb.com';
 export const SITE_NAME = 'Bosomtwi Web';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
@@ -47,6 +47,23 @@ export async function fetchArticleBySlug(slug: string): Promise<ArticleRow | nul
     if (!res.ok) return null;
     const rows = await res.json().catch(() => []);
     return Array.isArray(rows) && rows[0] ? (rows[0] as ArticleRow) : null;
+  } catch {
+    return null;
+  }
+}
+
+// Looks up an old slug in slug_redirects (old_slug -> new_slug) with the anon
+// key. Requires the table to allow public SELECT.
+export async function fetchSlugRedirect(slug: string): Promise<string | null> {
+  const { url, anonKey } = getSupabaseConfig();
+  if (!url || !anonKey) return null;
+  const endpoint = `${url}/rest/v1/slug_redirects?old_slug=eq.${encodeURIComponent(slug)}&select=new_slug&limit=1`;
+  try {
+    const res = await fetch(endpoint, { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } });
+    if (!res.ok) return null;
+    const rows = await res.json().catch(() => []);
+    const target = Array.isArray(rows) && rows[0] ? (rows[0].new_slug as string) : null;
+    return target && target !== slug ? target : null;
   } catch {
     return null;
   }
@@ -187,6 +204,16 @@ export function notFoundHead(canonicalBase = SITE_URL): HeadOverrides {
   };
 }
 
+export function pageNotFoundHead(canonicalBase = SITE_URL): HeadOverrides {
+  return {
+    title: `Page Not Found | ${SITE_NAME}`,
+    description: 'The page you are looking for could not be found.',
+    canonical: canonicalBase,
+    ogType: 'website',
+    robots: 'noindex, follow',
+  };
+}
+
 export function categoryHead(category: string, canonicalBase = SITE_URL): HeadOverrides {
   const description = CATEGORY_DESCRIPTIONS[category] || `Latest ${category} news from ${SITE_NAME}.`;
   return {
@@ -207,6 +234,12 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
   '/archives':  { title: `Archives | ${SITE_NAME}`, description: 'Browse past coverage from Bosomtwi Web.' },
   '/community': { title: `Community | ${SITE_NAME}`, description: 'Connect with the Bosomtwi Web community.' },
   '/contact':   { title: `Contact Us | ${SITE_NAME}`, description: 'Get in touch with the Bosomtwi Web editorial team.' },
+  '/about':     { title: `About Us | ${SITE_NAME}`, description: 'About Bosomtwi Web: independent news from the Bosomtwe District and the Ashanti Region of Ghana.' },
+  '/factcheck': { title: `Fact Check | ${SITE_NAME}`, description: 'Fact checks and verification of claims from Bosomtwi Web.' },
+  '/editorials': { title: `Editorials & Opinion | ${SITE_NAME}`, description: 'Editorials, analysis and opinion from Bosomtwi Web.' },
+  '/podcasts':  { title: `Podcasts | ${SITE_NAME}`, description: 'Listen to Bosomtwi Web podcasts.' },
+  '/careers':   { title: `Careers | ${SITE_NAME}`, description: 'Work with the Bosomtwi Web newsroom.' },
+  '/directory': { title: `Business Directory | ${SITE_NAME}`, description: 'Local businesses and services across the Bosomtwe District.' },
   '/submit':    { title: `Submit a Story | ${SITE_NAME}`, description: 'Share a tip or submit a story to Bosomtwi Web.' },
 };
 
@@ -214,4 +247,19 @@ export function staticPageHead(pathname: string, canonicalBase = SITE_URL): Head
   const meta = STATIC_PAGE_META[pathname];
   if (!meta) return null;
   return { title: meta.title, description: meta.description, canonical: `${canonicalBase}${pathname}`, ogType: 'website' };
+}
+
+// Pages that exist only in the client app and should keep the default shell.
+export const CLIENT_ONLY_PATHS = ['/admin', '/login'];
+
+// Alternate spellings that 301 to the one canonical URL.
+export const PATH_REDIRECTS: Record<string, string> = {
+  '/fact-check': '/factcheck',
+  '/factchecks': '/factcheck',
+  '/editorial': '/editorials',
+  '/podcast': '/podcasts',
+};
+
+export function normalizePath(pathname: string): string {
+  return pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
 }

@@ -7,7 +7,7 @@ import path from 'path';
 import 'dotenv/config';
 import { createClient } from '@supabase/supabase-js';
 
-const BASE = 'https://www.bosomtwiweb.com';
+const BASE = 'https://bosomtwiweb.com';
 const STATIC_PATHS = ['', '/trending', '/videos', '/live', '/archives', '/advertise', '/community', '/contact', '/submit', '/privacy', '/terms'];
 
 const url = process.env.VITE_SUPABASE_URL;

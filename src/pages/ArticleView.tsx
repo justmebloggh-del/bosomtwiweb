@@ -291,7 +291,7 @@ export default function ArticleView({ article, onBack, relatedArticles, onArticl
   // run this effect, but real browser tabs and Googlebot's JS render
   // pass both see the same values either way.
   useEffect(() => {
-    const SITE_URL = 'https://www.bosomtwiweb.com';
+    const SITE_URL = 'https://bosomtwiweb.com';
     const canonicalUrl = `${SITE_URL}/article/${article.slug}`;
     const description = article.excerpt || '';
     const image = article.image || `${SITE_URL}/og-image.jpg`;
