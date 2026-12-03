@@ -18,62 +18,9 @@ interface AdBannerProps {
   };
 }
 
-const ADS = [
-  {
-    brand: 'Kumasi City Mall',
-    tagline: 'Shop Premium. Live Royal.',
-    cta: 'Visit Now',
-    bg: 'from-amber-50 to-yellow-100',
-    accent: '#E09E2B',
-    label: 'Retail',
-    logo: '🛍️',
-  },
-  {
-    brand: 'Ashanti Gold Bank',
-    tagline: 'Your Wealth, Our Promise.',
-    cta: 'Open Account',
-    bg: 'from-blue-50 to-indigo-100',
-    accent: '#0A1B35',
-    label: 'Finance',
-    logo: '🏦',
-  },
-  {
-    brand: 'Osei Motors GH',
-    tagline: 'Drive the Future Today.',
-    cta: 'Book a Test Drive',
-    bg: 'from-gray-50 to-slate-100',
-    accent: '#374151',
-    label: 'Automotive',
-    logo: '🚗',
-  },
-  {
-    brand: 'Bosomtwi Resort',
-    tagline: 'Escape to Paradise.',
-    cta: 'Book Now',
-    bg: 'from-green-50 to-emerald-100',
-    accent: '#2D7A31',
-    label: 'Tourism',
-    logo: '🌿',
-  },
-  {
-    brand: 'Kente Fashion Hub',
-    tagline: 'Wear Your Heritage.',
-    cta: 'Shop Collection',
-    bg: 'from-orange-50 to-red-100',
-    accent: '#DC2626',
-    label: 'Fashion',
-    logo: '👘',
-  },
-  {
-    brand: 'GhanaTech Academy',
-    tagline: 'Code the Next Generation.',
-    cta: 'Enroll Free',
-    bg: 'from-purple-50 to-violet-100',
-    accent: '#7C3AED',
-    label: 'Education',
-    logo: '💻',
-  },
-];
+// No placeholder/demo ads: only real advertisers from `live_ads` are shown.
+// When there are none, AdBanner renders nothing (no empty "Sponsored" boxes).
+type AdItem = ReturnType<typeof mapLiveAd>;
 
 function getAdIndex(seed: number, pool: number) {
   return seed % pool;
@@ -123,7 +70,7 @@ function AdLogo({ logo, size = 'md' }: { logo: string; size?: 'sm' | 'md' | 'lg'
 }
 
 export default function AdBanner({ size = 'rectangle', className = '', customAd }: AdBannerProps) {
-  const [liveAds, setLiveAds] = useState<typeof ADS>(_liveAds ? _liveAds.map(mapLiveAd) : []);
+  const [liveAds, setLiveAds] = useState<AdItem[]>(_liveAds ? _liveAds.map(mapLiveAd) : []);
 
   useEffect(() => {
     let cancelled = false;
@@ -134,12 +81,13 @@ export default function AdBanner({ size = 'rectangle', className = '', customAd 
   }, []);
 
   const slot = Math.floor(Date.now() / 60000) + (size === 'leaderboard' ? 0 : size === 'wide' ? 2 : size === 'square' ? 4 : 1);
-  const pool = liveAds.length > 0 ? liveAds : ADS;
-  const ad = customAd || pool[getAdIndex(slot, pool.length)];
+  const pool = liveAds;
+  if (!customAd && pool.length === 0) return null;
+  const ad = (customAd as AdItem | undefined) || pool[getAdIndex(slot, pool.length)];
 
   if (size === 'leaderboard') {
     return (
-      <div className={`w-full bg-gradient-to-r ${ad.bg} dark:bg-none dark:bg-news-card border border-gray-200 dark:border-news-border rounded-xl overflow-hidden relative group cursor-pointer hover:shadow-lg transition-all ${className}`}>
+      <div className={`w-full bg-gradient-to-r ${ad.bg} dark:bg-none dark:bg-news-card border border-gray-200 dark:border-news-border rounded-xl overflow-hidden relative group hover:shadow-lg transition-all ${className}`}>
         <div className="flex items-center justify-between px-8 py-5">
           <div className="flex items-center space-x-6">
             <AdLogo logo={ad.logo} size="lg" />
@@ -153,7 +101,7 @@ export default function AdBanner({ size = 'rectangle', className = '', customAd 
           </div>
           <a
             href={(ad as any).ctaUrl || '#'}
-            target="_blank" rel="noopener noreferrer"
+            target="_blank" rel="sponsored noopener noreferrer"
             className="flex items-center space-x-2 px-6 py-3 rounded-lg font-black text-[11px] uppercase tracking-widest text-white transition-all hover:opacity-80 whitespace-nowrap"
             style={{ backgroundColor: ad.accent }}
           >
@@ -168,7 +116,7 @@ export default function AdBanner({ size = 'rectangle', className = '', customAd 
 
   if (size === 'wide') {
     return (
-      <div className={`w-full bg-gradient-to-r ${ad.bg} dark:bg-none dark:bg-news-card border border-gray-200 dark:border-news-border rounded-xl overflow-hidden relative group cursor-pointer hover:shadow-md transition-all ${className}`}>
+      <div className={`w-full bg-gradient-to-r ${ad.bg} dark:bg-none dark:bg-news-card border border-gray-200 dark:border-news-border rounded-xl overflow-hidden relative group hover:shadow-md transition-all ${className}`}>
         <div className="px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <AdLogo logo={ad.logo} size="sm" />
@@ -179,7 +127,7 @@ export default function AdBanner({ size = 'rectangle', className = '', customAd 
           </div>
           <a
             href={(ad as any).ctaUrl || '#'}
-            target="_blank" rel="noopener noreferrer"
+            target="_blank" rel="sponsored noopener noreferrer"
             className="px-4 py-2 rounded-lg font-black text-[10px] uppercase tracking-widest text-white hover:opacity-80 transition-all whitespace-nowrap"
             style={{ backgroundColor: ad.accent }}
           >
@@ -193,14 +141,14 @@ export default function AdBanner({ size = 'rectangle', className = '', customAd 
   if (size === 'square') {
     const ad2 = pool[getAdIndex(slot + 1, pool.length)];
     return (
-      <div className={`bg-gradient-to-br ${ad2.bg} dark:bg-none dark:bg-news-card border border-gray-200 dark:border-news-border rounded-xl overflow-hidden relative group cursor-pointer hover:shadow-md transition-all aspect-square flex flex-col items-center justify-center p-6 text-center ${className}`}>
+      <div className={`bg-gradient-to-br ${ad2.bg} dark:bg-none dark:bg-news-card border border-gray-200 dark:border-news-border rounded-xl overflow-hidden relative group hover:shadow-md transition-all aspect-square flex flex-col items-center justify-center p-6 text-center ${className}`}>
         <p className="text-[8px] font-black uppercase tracking-widest text-gray-400 dark:text-news-muted mb-3">Sponsored</p>
         <div className="mb-3"><AdLogo logo={ad2.logo} size="lg" /></div>
         <h4 className="font-heading font-black text-gray-800 dark:text-news-text text-lg leading-tight mb-1">{ad2.brand}</h4>
         <p className="text-gray-500 dark:text-news-muted text-xs italic mb-4">{ad2.tagline}</p>
         <a
-          href="#"
-          onClick={e => e.preventDefault()}
+          href={(ad2 as any).ctaUrl || '#'}
+          target="_blank" rel="sponsored noopener noreferrer"
           className="px-5 py-2 rounded-lg font-black text-[10px] uppercase tracking-widest text-white hover:opacity-80 transition-all"
           style={{ backgroundColor: ad2.accent }}
         >
@@ -212,7 +160,7 @@ export default function AdBanner({ size = 'rectangle', className = '', customAd 
 
   // Default: rectangle
   return (
-    <div className={`w-full bg-gradient-to-br ${ad.bg} dark:bg-none dark:bg-news-card border border-gray-200 dark:border-news-border rounded-xl overflow-hidden relative group cursor-pointer hover:shadow-md transition-all ${className}`}>
+    <div className={`w-full bg-gradient-to-br ${ad.bg} dark:bg-none dark:bg-news-card border border-gray-200 dark:border-news-border rounded-xl overflow-hidden relative group hover:shadow-md transition-all ${className}`}>
       <div className="p-6">
         <p className="text-[8px] font-black uppercase tracking-widest text-gray-400 dark:text-news-muted mb-3">Advertisement</p>
         <div className="flex items-start space-x-4 mb-4">
@@ -223,8 +171,8 @@ export default function AdBanner({ size = 'rectangle', className = '', customAd 
           </div>
         </div>
         <a
-          href="#"
-          onClick={e => e.preventDefault()}
+          href={(ad as any).ctaUrl || '#'}
+          target="_blank" rel="sponsored noopener noreferrer"
           className="w-full flex items-center justify-center space-x-2 py-3 rounded-lg font-black text-[11px] uppercase tracking-widest text-white hover:opacity-80 transition-all"
           style={{ backgroundColor: ad.accent }}
         >

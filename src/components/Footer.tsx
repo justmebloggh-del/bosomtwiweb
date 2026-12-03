@@ -44,6 +44,23 @@ const QUICK_LINKS = [
   { label: 'Advertise',         page: 'advertise' },
 ];
 
+
+// Real <a href> links (crawlable by Google/AdSense) that still navigate
+// in-app on a plain click; modified clicks fall through to the browser.
+function FooterLink({ href, onNavigate, className, children }: { href: string; onNavigate: () => void; className?: string; children: React.ReactNode }) {
+  return (
+    <a href={href} className={className}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        onNavigate();
+      }}>
+      {children}
+    </a>
+  );
+}
+const pageHref = (page: string) => (page === 'home' ? '/' : '/' + page);
+
 const WHATSAPP_CHANNEL_URL = 'https://whatsapp.com/channel/0029VaDxjSPKgsNn2w0XDI1k';
 
 const SOCIAL = [
@@ -149,10 +166,10 @@ export default function Footer({ onNavigate, onCategoryClick }: FooterProps) {
             <ul className="space-y-2.5">
               {CATEGORIES.map(cat => (
                 <li key={cat}>
-                  <button onClick={() => onCategoryClick?.(cat)}
+                  <FooterLink href={`/category/${encodeURIComponent(cat)}`} onNavigate={() => onCategoryClick?.(cat)}
                     className="text-sm text-white/40 hover:text-ashanti-gold transition-colors font-medium">
                     {cat}
-                  </button>
+                  </FooterLink>
                 </li>
               ))}
             </ul>
@@ -164,10 +181,10 @@ export default function Footer({ onNavigate, onCategoryClick }: FooterProps) {
             <ul className="space-y-2.5 mb-8">
               {QUICK_LINKS.map(({ label, page }) => (
                 <li key={page}>
-                  <button onClick={() => onNavigate?.(page)}
+                  <FooterLink href={pageHref(page)} onNavigate={() => onNavigate?.(page)}
                     className="text-sm text-white/40 hover:text-ashanti-gold transition-colors font-medium">
                     {label}
-                  </button>
+                  </FooterLink>
                 </li>
               ))}
             </ul>
@@ -181,10 +198,10 @@ export default function Footer({ onNavigate, onCategoryClick }: FooterProps) {
                 { label: 'Terms of Service', page: 'terms' },
               ].map(({ label, page }) => (
                 <li key={page}>
-                  <button onClick={() => onNavigate?.(page)}
+                  <FooterLink href={pageHref(page)} onNavigate={() => onNavigate?.(page)}
                     className="text-sm text-white/40 hover:text-ashanti-gold transition-colors font-medium">
                     {label}
-                  </button>
+                  </FooterLink>
                 </li>
               ))}
               <li>
@@ -247,9 +264,9 @@ export default function Footer({ onNavigate, onCategoryClick }: FooterProps) {
             "YOUR VOICE. OUR MISSION."
           </p>
           <div className="flex gap-5">
-            <button onClick={() => onNavigate?.('privacy')} className="hover:text-ashanti-gold transition-colors">Privacy</button>
-            <button onClick={() => onNavigate?.('terms')} className="hover:text-ashanti-gold transition-colors">Terms</button>
-            <button onClick={() => onNavigate?.('advertise')} className="hover:text-ashanti-gold transition-colors">Advertise</button>
+            <FooterLink href="/privacy" onNavigate={() => onNavigate?.('privacy')} className="hover:text-ashanti-gold transition-colors">Privacy</FooterLink>
+            <FooterLink href="/terms" onNavigate={() => onNavigate?.('terms')} className="hover:text-ashanti-gold transition-colors">Terms</FooterLink>
+            <FooterLink href="/advertise" onNavigate={() => onNavigate?.('advertise')} className="hover:text-ashanti-gold transition-colors">Advertise</FooterLink>
           </div>
         </div>
       </div>

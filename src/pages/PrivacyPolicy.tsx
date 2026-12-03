@@ -70,7 +70,7 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               <li><strong>Service providers</strong> — trusted third-party vendors who assist us with hosting, analytics, and email delivery, under strict data-processing agreements.</li>
               <li><strong>Legal compliance</strong> — when required by Ghanaian law, court order, or to protect our rights and users' safety.</li>
               <li><strong>Business transfers</strong> — if Bosomtwi Web Media is acquired or merged, user data may be transferred as part of that transaction.</li>
-              <li><strong>Advertising partners</strong> — only aggregated, non-identifiable data is shared with our advertising network to serve relevant ads.</li>
+              <li><strong>Advertising partners</strong> — third-party advertising vendors, including Google, use cookies and similar technologies to serve ads on this site. See Section 6 for how this works and how to opt out.</li>
             </ul>
           </section>
 
@@ -96,6 +96,17 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               <li><strong>Analytics</strong> — help us understand how visitors use our site (e.g. Google Analytics). Data is aggregated and anonymised.</li>
               <li><strong>Advertising</strong> — used by our ad partners to serve relevant advertisements. You may opt out via your browser settings or industry opt-out tools.</li>
             </ul>
+            <p className="mt-3">
+              Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this
+              and other websites. Google's use of advertising cookies enables it and its partners to serve ads to
+              you based on your visit to our site and/or other sites on the Internet. You may opt out of
+              personalised advertising by visiting{' '}
+              <a href="https://adssettings.google.com" className="underline" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>, or
+              opt out of some third-party vendors' use of cookies for personalised advertising by visiting{' '}
+              <a href="https://www.aboutads.info" className="underline" target="_blank" rel="noopener noreferrer">aboutads.info</a>. To learn how Google
+              uses data from sites that use its services, see{' '}
+              <a href="https://policies.google.com/technologies/partner-sites" className="underline" target="_blank" rel="noopener noreferrer">policies.google.com/technologies/partner-sites</a>.
+            </p>
             <p className="mt-3">
               When you first visit, you'll be asked to choose which of these categories you consent to. You
               can change your choice at any time via "Cookie Settings" in the footer, or by controlling
