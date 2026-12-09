@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { LiteEmbed } from '../components/LiteMedia';
 import { supabase, optimizedImageUrl } from '../lib/supabase';
 import ArticleCard from '../components/ArticleCard';
 import ArticleLink from '../components/ArticleLink';
@@ -445,11 +446,13 @@ export default function Home({ onArticleClick, articles, onCategoryClick, onNavi
               </span>
             </div>
             <div className="relative rounded-2xl overflow-hidden aspect-video bg-black shadow-2xl shadow-black/20">
-              <iframe width="100%" height="100%"
-                src={bosomtwiTvEmbed}
-                title="Bosomtwi Web Live" style={{ border: 'none' }}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen className="scale-105 hover:scale-100 transition-transform duration-[2000ms]" />
+              <LiteEmbed label="Tap to load live TV">
+                <iframe width="100%" height="100%"
+                  src={bosomtwiTvEmbed}
+                  title="Bosomtwi Web Live" style={{ border: 'none' }}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen className="scale-105 hover:scale-100 transition-transform duration-[2000ms]" />
+              </LiteEmbed>
             </div>
             <div className="mt-4 flex items-center gap-3">
               <button onClick={() => onNavigate?.('live')}

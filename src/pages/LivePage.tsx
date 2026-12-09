@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { LiteEmbed } from '../components/LiteMedia';
+import { useLiteMode, withoutAutoplay } from '../lib/liteMode';
 import { Article } from '../types';
 import { motion } from 'motion/react';
 import { Radio, Clock, ArrowRight, Volume2 } from 'lucide-react';
@@ -24,6 +26,7 @@ interface LivePageProps {
 }
 
 export default function LivePage({ articles, onArticleClick }: LivePageProps) {
+  const lite = useLiteMode();
   const latest = articles.slice(0, 8);
   const streamAvailable = false; // Set to false to show the message
   const [streamUrl, setStreamUrl] = useState(DEFAULT_STREAM);
@@ -48,17 +51,19 @@ export default function LivePage({ articles, onArticleClick }: LivePageProps) {
               {/* Glow effect */}
               <div className="absolute -inset-1 bg-ashanti-gold/20 rounded-[2rem] blur-xl" />
               <div className="relative aspect-video rounded-2xl overflow-hidden bg-gray-900 shadow-2xl border border-white/10 flex items-center justify-center">
-                <iframe
-                  width="560"
-                  height="315"
-                  src={streamUrl}
-                  title="YouTube video player"
-                  frameBorder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                  className="w-full h-full"
-                ></iframe>
+                <LiteEmbed label="Tap to watch live">
+                  <iframe
+                    width="560"
+                    height="315"
+                    src={lite ? withoutAutoplay(streamUrl) : streamUrl}
+                    title="YouTube video player"
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                    className="w-full h-full"
+                  ></iframe>
+                </LiteEmbed>
               </div>
             </motion.div>
             {/* ...existing code... */}

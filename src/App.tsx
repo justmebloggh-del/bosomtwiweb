@@ -3,9 +3,12 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import PublishModal from './components/PublishModal';
 import CookieConsentBanner from './components/CookieConsentBanner';
+import OfflineBanner from './components/OfflineBanner';
+import { useLiteMode } from './lib/liteMode';
+import { getSaved, savedToArticle, type SavedArticle } from './lib/offlineStore';
 import { Article, User } from './types';
 import { supabase, dbToArticle } from './lib/supabase';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { Lock, Mail, ChevronRight, AlertCircle, Search, X, PenSquare, ChevronUp } from 'lucide-react';
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
@@ -32,11 +35,12 @@ const PodcastsPage  = lazy(() => import('./pages/PodcastsPage'));
 const EditorialsPage = lazy(() => import('./pages/EditorialsPage'));
 const FactCheckPage = lazy(() => import('./pages/FactCheckPage'));
 const BusinessDirectoryPage = lazy(() => import('./pages/BusinessDirectoryPage'));
+const OfflinePage = lazy(() => import('./pages/OfflinePage'));
 const NoticesPage = lazy(() => import('./pages/NoticesPage'));
 const NoticeDetailPage = lazy(() => import('./pages/NoticeDetailPage'));
 const NoticeSubmitPage = lazy(() => import('./pages/NoticeSubmitPage'));
 
-type Page = 'home' | 'article' | 'category' | 'privacy' | 'terms' | 'advertise' | 'trending' | 'videos' | 'live' | 'archives' | 'admin' | 'login' | 'community' | 'contact' | 'submit' | 'about' | 'careers' | 'podcasts' | 'editorials' | 'factcheck' | 'directory' | 'notices' | 'notice' | 'noticeSubmit';
+type Page = 'home' | 'article' | 'category' | 'privacy' | 'terms' | 'advertise' | 'trending' | 'videos' | 'live' | 'archives' | 'admin' | 'login' | 'community' | 'contact' | 'submit' | 'about' | 'careers' | 'podcasts' | 'editorials' | 'factcheck' | 'directory' | 'notices' | 'notice' | 'noticeSubmit' | 'offline';
 
 // ── Page title map ───────────────────────────────────────────────
 const PAGE_TITLES: Partial<Record<Page, string>> = {
@@ -61,6 +65,7 @@ const PAGE_TITLES: Partial<Record<Page, string>> = {
   directory: 'Business Directory | Bosomtwi Web',
   notices:   'Funeral Announcements & Community Notices | Bosomtwi Web',
   noticeSubmit: 'Place a Notice | Bosomtwi Web',
+  offline:   'Saved articles | Bosomtwi Web',
 };
 
 // /notices, /notices/submit and /notices/<slug> → which page, and which notice.
@@ -109,6 +114,7 @@ function BackToTop() {
 }
 
 export default function App() {
+  const lite = useLiteMode(); // re-renders the tree when Lite mode is switched
   const [user, setUser] = useState<User | null>(null);
   const [currentPage, setCurrentPage] = useState<Page>('home');
   const [activeCategory, setActiveCategory] = useState('');
@@ -164,8 +170,17 @@ export default function App() {
     setContentLoading(true);
     try {
       const { data, error } = await supabase.from('articles').select('*').eq('id', article.id).single();
-      if (error) { console.error('[Bosomtwi] Failed to load article content:', error.message); return; }
+      if (error) {
+        console.error('[Bosomtwi] Failed to load article content:', error.message);
+        // Offline or the request failed: use the copy saved when it was last opened, if any.
+        const saved = await getSaved(article.slug);
+        if (saved) setSelectedArticle(prev => (prev && prev.id === article.id ? { ...prev, ...savedToArticle(saved) } : prev));
+        return;
+      }
       if (data) setSelectedArticle(prev => (prev && prev.id === article.id ? dbToArticle(data) : prev));
+    } catch {
+      const saved = await getSaved(article.slug);
+      if (saved) setSelectedArticle(prev => (prev && prev.id === article.id ? { ...prev, ...savedToArticle(saved) } : prev));
     } finally {
       setContentLoading(false);
     }
@@ -199,9 +214,20 @@ export default function App() {
     // Direct visits to static pages (/about, /factcheck, ...) used to fall
     // through to the homepage; open the matching page instead.
     const slug = path.replace(/^\/|\/$/g, '');
-    const direct: Page[] = ['privacy','terms','advertise','trending','videos','live','archives','community','contact','submit','about','careers','podcasts','editorials','factcheck','directory'];
+    const direct: Page[] = ['privacy','terms','advertise','trending','videos','live','archives','community','contact','submit','about','careers','podcasts','editorials','factcheck','directory','offline'];
     if (direct.includes(slug as Page)) setCurrentPage(slug as Page);
   }, []);
+
+  // Deep link opened while offline (or the list failed to load): open the saved copy.
+  useEffect(() => {
+    if (!pendingSlug || isLoadingArticles || articles.length > 0) return;
+    getSaved(pendingSlug).then(saved => {
+      if (!saved) return;
+      setPendingSlug(null);
+      setSelectedArticle(savedToArticle(saved));
+      setCurrentPage('article');
+    });
+  }, [pendingSlug, isLoadingArticles, articles.length]);
 
   // Resolve pending slug once articles are available
   useEffect(() => {
@@ -319,6 +345,13 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
+  const openSaved = (saved: SavedArticle) => {
+    history.pushState(null, '', '/article/' + encodeURIComponent(saved.slug));
+    setSelectedArticle(savedToArticle(saved));
+    setCurrentPage('article');
+    window.scrollTo(0, 0);
+  };
+
   const goNotices = (sub = '') => {
     history.pushState(null, '', '/notices' + (sub ? '/' + encodeURIComponent(sub) : ''));
     const np = parseNoticePath(window.location.pathname)!;
@@ -328,7 +361,7 @@ export default function App() {
 
   const handleNavigate = (page: string) => {
     if (page === 'notices') { goNotices(); return; }
-    const knownPages: Page[] = ['home','article','category','privacy','terms','advertise','trending','videos','live','archives','admin','login','community','contact','submit','about','careers','podcasts','editorials','factcheck','directory'];
+    const knownPages: Page[] = ['home','article','category','privacy','terms','advertise','trending','videos','live','archives','admin','login','community','contact','submit','about','careers','podcasts','editorials','factcheck','directory','offline'];
     if (knownPages.includes(page as Page)) {
       history.pushState(null, '', page === 'home' ? '/' : '/' + page);
       setCurrentPage(page as Page);
@@ -351,6 +384,7 @@ export default function App() {
     : [];
 
   return (
+    <MotionConfig reducedMotion={lite ? 'always' : 'user'}>
     <div className="min-h-screen flex flex-col font-sans bg-news-bg text-news-text overflow-x-hidden">
       <Navbar
         user={user}
@@ -361,6 +395,7 @@ export default function App() {
         onSearchOpen={() => setShowSearch(true)}
         onAdminClick={() => setCurrentPage('admin')}
       />
+      <OfflineBanner onOpenSaved={() => handleNavigate('offline')} />
 
       <main className="flex-grow bg-news-bg relative">
         <Suspense fallback={<PageSpinner />}>
@@ -438,6 +473,11 @@ export default function App() {
             {currentPage === 'submit' && (
               <motion.div key="submit" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
                 <SubmitStoryPage onNavigate={handleNavigate} />
+              </motion.div>
+            )}
+            {currentPage === 'offline' && (
+              <motion.div key="offline" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+                <OfflinePage onOpen={openSaved} onHome={() => handleNavigate('home')} />
               </motion.div>
             )}
             {currentPage === 'notices' && (
@@ -628,5 +668,6 @@ export default function App() {
       <SpeedInsights />
       <CookieConsentBanner />
     </div>
+    </MotionConfig>
   );
 }

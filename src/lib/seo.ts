@@ -276,6 +276,7 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
   '/podcasts':  { title: `Podcasts | ${SITE_NAME}`, description: 'Listen to Bosomtwi Web podcasts.' },
   '/careers':   { title: `Careers | ${SITE_NAME}`, description: 'Work with the Bosomtwi Web newsroom.' },
   '/directory': { title: `Business Directory | ${SITE_NAME}`, description: 'Local businesses and services across the Bosomtwe District.' },
+  '/offline':   { title: `Saved articles | ${SITE_NAME}`, description: 'Articles saved on this device for offline reading.' },
   '/notices':   { title: `Funeral Announcements & Community Notices | ${SITE_NAME}`, description: 'Funeral announcements, obituaries, memorials, thanksgiving services and public notices from the Bosomtwe District and the Ashanti Region.' },
   '/notices/submit': { title: `Place a Notice | ${SITE_NAME}`, description: 'Place a funeral announcement, obituary, memorial or public notice on Bosomtwi Web. Pay by mobile money.' },
   '/submit':    { title: `Submit a Story | ${SITE_NAME}`, description: 'Share a tip or submit a story to Bosomtwi Web.' },
@@ -284,7 +285,10 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
 export function staticPageHead(pathname: string, canonicalBase = SITE_URL): HeadOverrides | null {
   const meta = STATIC_PAGE_META[pathname];
   if (!meta) return null;
-  return { title: meta.title, description: meta.description, canonical: `${canonicalBase}${pathname}`, ogType: 'website' };
+  return {
+    title: meta.title, description: meta.description, canonical: `${canonicalBase}${pathname}`, ogType: 'website',
+    robots: pathname === '/offline' ? 'noindex, follow' : undefined, // per-device page, nothing for search engines
+  };
 }
 
 // Pages that exist only in the client app and should keep the default shell.

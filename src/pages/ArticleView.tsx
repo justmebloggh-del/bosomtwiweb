@@ -36,6 +36,9 @@ import ReadingProgress from '../components/ReadingProgress';
 import PublishModal from '../components/PublishModal';
 import { supabase, optimizedImageUrl } from '../lib/supabase';
 import PreferredSourceButton from '../components/PreferredSourceButton';
+import { LiteEmbed, LiteImage } from '../components/LiteMedia';
+import { isLiteMode, withoutAutoplay } from '../lib/liteMode';
+import { saveArticle } from '../lib/offlineStore';
 import { currentPageUrl, shareUtm, withUtm } from '../lib/links';
 
 interface ArticleViewProps {
@@ -151,10 +154,10 @@ function renderVideoEmbed(url: string, key: string): ReactElement {
   return (
     <div key={key} className="my-8 rounded-2xl shadow-lg overflow-hidden aspect-video bg-gray-900">
       {embed.tag === 'video'
-        ? <video src={embed.src} controls className="w-full h-full" />
-        : <iframe className="w-full h-full" src={embed.src}
+        ? <video src={embed.src} controls preload={isLiteMode() ? 'none' : 'metadata'} className="w-full h-full" />
+        : <LiteEmbed><iframe className="w-full h-full" src={withoutAutoplay(embed.src)}
             title="Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen style={{ border: 'none' }} />
+            allowFullScreen style={{ border: 'none' }} /></LiteEmbed>
       }
     </div>
   );
@@ -214,7 +217,7 @@ function renderBody(content: string): ReactElement[] {
     const t = lines[i].trim();
     if (t.startsWith('[image]') && t.endsWith('[/image]')) {
       const url = t.slice(7, -8);
-      if (url) { flush(); out.push(<figure key={`img${n++}`} className="my-8 rounded-2xl overflow-hidden shadow-lg"><img src={optimizedImageUrl(url, 900)} alt="" loading="lazy" className="w-full h-auto object-cover" /></figure>); continue; }
+      if (url) { flush(); out.push(<figure key={`img${n++}`} className="my-8 rounded-2xl overflow-hidden shadow-lg"><LiteImage src={optimizedImageUrl(url, 900)} loading="lazy" className="w-full h-auto object-cover" /></figure>); continue; }
     }
     if (t.startsWith('[video]') && t.endsWith('[/video]')) {
       const url = t.slice(7, -8);
@@ -225,7 +228,7 @@ function renderBody(content: string): ReactElement[] {
       const [url, filename, sizeStr] = inner.split('|');
       if (url) { flush(); out.push(renderFileAttachment(url, filename || 'Document', Number(sizeStr) || 0, `file${n++}`)); continue; }
     }
-    if (/^https?:\/\/.+\.(jpg|jpeg|png|gif|webp|svg)(\?.*)?$/i.test(t)) { flush(); out.push(<figure key={`bimg${n++}`} className="my-8 rounded-2xl overflow-hidden shadow-lg"><img src={optimizedImageUrl(t, 900)} alt="" loading="lazy" className="w-full h-auto object-cover" /></figure>); continue; }
+    if (/^https?:\/\/.+\.(jpg|jpeg|png|gif|webp|svg)(\?.*)?$/i.test(t)) { flush(); out.push(<figure key={`bimg${n++}`} className="my-8 rounded-2xl overflow-hidden shadow-lg"><LiteImage src={optimizedImageUrl(t, 900)} loading="lazy" className="w-full h-auto object-cover" /></figure>); continue; }
     if (/^https?:\/\/.+\.(mp4|webm|mov|avi|m4v)(\?.*)?$/i.test(t)) { flush(); out.push(renderVideoEmbed(t, `bvid${n++}`)); continue; }
     if (/^https?:\/\/(www\.)?(youtube\.com|youtu\.be|vimeo\.com|dailymotion\.com|tiktok\.com|twitch\.tv|clips\.twitch\.tv|facebook\.com)/i.test(t)) { flush(); out.push(renderVideoEmbed(t, `bvid${n++}`)); continue; }
     if (!t) { flush(); continue; }
@@ -285,6 +288,11 @@ export default function ArticleView({ article, onBack, relatedArticles, onArticl
   const [commentSuccess, setCommentSuccess] = useState(false);
 
   const readingTime = Math.max(1, Math.ceil((article.content?.split(' ').length ?? 0) / 200));
+
+  // Keep a copy for offline reading (last 20 articles, see lib/offlineStore.ts).
+  useEffect(() => {
+    if (!contentLoading && article.content) saveArticle(article).catch(() => {});
+  }, [article.id, article.content, contentLoading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Dynamic title + meta tags + JSON-LD ──────────────────────
   // Keeps client-side navigation consistent with the server-side meta
@@ -585,10 +593,10 @@ export default function ArticleView({ article, onBack, relatedArticles, onArticl
               return (
                 <div className="mt-10 mb-8 rounded-2xl shadow-xl overflow-hidden aspect-video bg-gray-900">
                   {embed.tag === 'video'
-                    ? <video src={embed.src} controls className="w-full h-full" />
-                    : <iframe className="w-full h-full" src={embed.src}
+                    ? <video src={embed.src} controls preload={isLiteMode() ? 'none' : 'metadata'} className="w-full h-full" />
+                    : <LiteEmbed><iframe className="w-full h-full" src={withoutAutoplay(embed.src)}
                         title="Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowFullScreen style={{ border: 'none' }} />
+                        allowFullScreen style={{ border: 'none' }} /></LiteEmbed>
                   }
                 </div>
               );

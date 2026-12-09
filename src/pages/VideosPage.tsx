@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { LiteEmbed } from '../components/LiteMedia';
+import { withoutAutoplay } from '../lib/liteMode';
 import { Article, User } from '../types';
 import { motion, AnimatePresence } from 'motion/react';
 import { Play, Youtube, Clock, ArrowRight, PenSquare } from 'lucide-react';
@@ -100,14 +102,16 @@ export default function VideosPage({ articles, onArticleClick, loading, user, on
                 >
                   <div className="relative aspect-video rounded-2xl overflow-hidden bg-black shadow-2xl">
                     {getEmbedUrl(featured.videoUrl!) ? (
-                      <iframe
-                        src={getEmbedUrl(featured.videoUrl!)!}
-                        title={featured.title}
-                        className="w-full h-full"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                        style={{ border: 'none' }}
-                      />
+                      <LiteEmbed>
+                        <iframe
+                          src={withoutAutoplay(getEmbedUrl(featured.videoUrl!)!)}
+                          title={featured.title}
+                          className="w-full h-full"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                          style={{ border: 'none' }}
+                        />
+                      </LiteEmbed>
                     ) : (
                       <div className="w-full h-full flex items-center justify-center bg-gray-900">
                         <img src={featured.image} alt={featured.title} className="w-full h-full object-cover opacity-60" />
