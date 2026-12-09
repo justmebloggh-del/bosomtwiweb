@@ -39,6 +39,7 @@ import PreferredSourceButton from '../components/PreferredSourceButton';
 import { LiteEmbed, LiteImage } from '../components/LiteMedia';
 import { isLiteMode, withoutAutoplay } from '../lib/liteMode';
 import { saveArticle } from '../lib/offlineStore';
+import KeyPointsBox from '../components/KeyPointsBox';
 import { currentPageUrl, shareUtm, withUtm } from '../lib/links';
 
 interface ArticleViewProps {
@@ -560,6 +561,8 @@ export default function ArticleView({ article, onBack, relatedArticles, onArticl
               <img src={optimizedImageUrl(article.image, 1200, 80)} alt={article.title} loading="eager" fetchPriority="high"
                 className="w-full h-full object-cover" />
             </div>
+
+            <KeyPointsBox articleId={article.id} />
 
             {/* Body */}
             <div className="font-sans text-news-text/85 text-[17px] leading-relaxed selection:bg-ashanti-gold selection:text-black">

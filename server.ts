@@ -16,6 +16,7 @@ import {
   staticPageHead,
 } from './src/lib/seo';
 import { handleCheckout, handleVerify, handleWebhook } from './src/lib/server/noticeHandlers';
+import { handleSummarize } from './src/lib/server/summaryHandlers';
 
 dotenv.config();
 
@@ -450,6 +451,7 @@ function mountWebHandler(route: string, handler: (r: Request) => Promise<Respons
 mountWebHandler('/api/notices/checkout', handleCheckout);
 mountWebHandler('/api/notices/verify', handleVerify);
 mountWebHandler('/api/paystack-webhook', handleWebhook);
+mountWebHandler('/api/summarize', handleSummarize);
 
 function authenticateToken(req: any, res: any, next: any) {
   const token = (req.headers.authorization || '').split(' ')[1];
