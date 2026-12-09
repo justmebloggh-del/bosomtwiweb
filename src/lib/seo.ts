@@ -94,6 +94,23 @@ export async function fetchNoticeBySlug(slug: string): Promise<NoticeRow | null>
   }
 }
 
+export interface ProjectSeoRow { title: string; slug: string; summary: string; community: string | null; sector: string }
+
+// One published project by slug, with the anon key (RLS hides unpublished ones).
+export async function fetchProjectBySlug(slug: string): Promise<ProjectSeoRow | null> {
+  const { url, anonKey } = getSupabaseConfig();
+  if (!url || !anonKey) return null;
+  const endpoint = `${url}/rest/v1/projects?slug=eq.${encodeURIComponent(slug)}&published=eq.true&select=title,slug,summary,community,sector&limit=1`;
+  try {
+    const res = await fetch(endpoint, { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } });
+    if (!res.ok) return null;
+    const rows = await res.json().catch(() => []);
+    return Array.isArray(rows) && rows[0] ? (rows[0] as ProjectSeoRow) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function escapeHtml(input: string): string {
   return String(input ?? '')
     .replace(/&/g, '&amp;')
@@ -250,6 +267,15 @@ export function noticeHead(n: NoticeRow, canonicalBase = SITE_URL): HeadOverride
   };
 }
 
+export function projectHead(p: ProjectSeoRow, canonicalBase = SITE_URL): HeadOverrides {
+  return {
+    title: `${p.title} | ${SITE_NAME}`,
+    description: plainText(p.summary || `${p.title}${p.community ? ' in ' + p.community : ''}: status, budget and progress from the Bosomtwe District.`, 160),
+    canonical: `${canonicalBase}/projects/${p.slug}`,
+    ogType: 'article',
+  };
+}
+
 export function categoryHead(category: string, canonicalBase = SITE_URL): HeadOverrides {
   const description = CATEGORY_DESCRIPTIONS[category] || `Latest ${category} news from ${SITE_NAME}.`;
   return {
@@ -278,6 +304,7 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
   '/directory': { title: `Business Directory | ${SITE_NAME}`, description: 'Local businesses and services across the Bosomtwe District.' },
   '/offline':   { title: `Saved articles | ${SITE_NAME}`, description: 'Articles saved on this device for offline reading.' },
   '/notices':   { title: `Funeral Announcements & Community Notices | ${SITE_NAME}`, description: 'Funeral announcements, obituaries, memorials, thanksgiving services and public notices from the Bosomtwe District and the Ashanti Region.' },
+  '/projects':  { title: `Bosomtwe District Projects Tracker | ${SITE_NAME}`, description: 'Roads, water, schools, clinics and other projects in the Bosomtwe District: budget, progress, status and sources.' },
   '/notices/submit': { title: `Place a Notice | ${SITE_NAME}`, description: 'Place a funeral announcement, obituary, memorial or public notice on Bosomtwi Web. Pay by mobile money.' },
   '/submit':    { title: `Submit a Story | ${SITE_NAME}`, description: 'Share a tip or submit a story to Bosomtwi Web.' },
 };

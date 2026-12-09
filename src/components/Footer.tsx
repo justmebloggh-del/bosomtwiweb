@@ -45,6 +45,7 @@ const QUICK_LINKS = [
   { label: 'Business Directory',page: 'directory' },
   { label: 'Community',         page: 'community' },
   { label: 'Notices',           page: 'notices' },
+  { label: 'District Projects', page: 'projects' },
   { label: 'Submit a Story',    page: 'submit' },
   { label: 'Advertise',         page: 'advertise' },
 ];

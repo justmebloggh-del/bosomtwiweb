@@ -3,6 +3,7 @@ import PublishModal from '../components/PublishModal';
 import WhatsAppDigestPanel from '../components/WhatsAppDigestPanel';
 import NoticesModeration from '../components/NoticesModeration';
 import PushSendPanel from '../components/PushSendPanel';
+import ProjectsAdmin from '../components/ProjectsAdmin';
 import { supabase } from '../lib/supabase';
 import { User, Article } from '../types';
 import {
@@ -13,7 +14,7 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts';
 
-const TABS = ['Articles', 'Analytics', 'Authors', 'Inbox', 'Comments', 'Notices', 'Breaking News', 'TV', 'Podcasts', 'Advertise', 'Community', 'Settings'] as const;
+const TABS = ['Articles', 'Analytics', 'Authors', 'Inbox', 'Comments', 'Notices', 'Projects', 'Breaking News', 'TV', 'Podcasts', 'Advertise', 'Community', 'Settings'] as const;
 type Tab = (typeof TABS)[number];
 
 // Tabs visible only to admins — everything else is shared with journalists.
@@ -1188,6 +1189,7 @@ export default function AdminDashboard({ user }: { user: User }) {
 
         {/* ── Breaking News ───────────────────────────────────── */}
         {tab === 'Notices' && <NoticesModeration user={user} />}
+        {tab === 'Projects' && <ProjectsAdmin />}
 
         {tab === 'Breaking News' && (
           <div className="max-w-2xl">

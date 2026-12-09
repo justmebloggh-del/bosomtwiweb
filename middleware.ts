@@ -22,6 +22,8 @@ import {
   CLIENT_ONLY_PATHS,
   fetchArticleBySlug,
   fetchNoticeBySlug,
+  fetchProjectBySlug,
+  projectHead,
   fetchSlugRedirect,
   normalizePath,
   noticeHead,
@@ -118,6 +120,21 @@ export default async function middleware(request: Request): Promise<Response> {
       });
     }
     return new Response(injectHead(html, noticeHead(notice)), {
+      status: 200,
+      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': LIVE_CACHE },
+    });
+  }
+
+  const projectMatch = pathname.match(/^\/projects\/([^/]+)$/);
+  if (projectMatch) {
+    const project = await fetchProjectBySlug(decodeURIComponent(projectMatch[1]));
+    if (!project) {
+      return new Response(injectHead(html, notFoundHead()), {
+        status: 404,
+        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': NOT_FOUND_CACHE },
+      });
+    }
+    return new Response(injectHead(html, projectHead(project)), {
       status: 200,
       headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': LIVE_CACHE },
     });
