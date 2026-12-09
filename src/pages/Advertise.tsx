@@ -124,7 +124,7 @@ export default function Advertise({ onBack }: AdvertiseProps) {
       if (error) throw new Error(error.message);
       setSubmitted(true);
     } catch (err: any) {
-      setSendError(err.message || 'Could not send. Please email bosomtwiweb@gmail.com directly.');
+      setSendError(err.message || 'Could not send. Please email admin@bosomtwiweb.com directly.');
     } finally {
       setSending(false);
     }
@@ -332,7 +332,7 @@ export default function Advertise({ onBack }: AdvertiseProps) {
 
               <p className="text-center text-[10px] uppercase tracking-widest font-bold text-news-text/25 pt-2">
                 Or email us directly at{' '}
-                <a href="mailto:bosomtwiweb@gmail.com" className="text-ashanti-gold hover:underline">bosomtwiweb@gmail.com</a>
+                <a href="mailto:admin@bosomtwiweb.com" className="text-ashanti-gold hover:underline">admin@bosomtwiweb.com</a>
               </p>
             </motion.form>
           )}

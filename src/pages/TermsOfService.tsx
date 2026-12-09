@@ -127,7 +127,7 @@ export default function TermsOfService({ onBack }: TermsOfServiceProps) {
             <div className="mt-4 p-6 bg-gray-50 rounded-2xl border border-brand-secondary/10 space-y-1 text-sm">
               <p><strong>Bosomtwi Web Media — Legal Department</strong></p>
               <p>Kumasi, Ashanti Region, Ghana</p>
-              <p>Email: <a href="mailto:legal@bosomtwi.web" className="text-ashanti-gold hover:underline">legal@bosomtwi.web</a></p>
+              <p>Email: <a href="mailto:admin@bosomtwiweb.com" className="text-ashanti-gold hover:underline">admin@bosomtwiweb.com</a></p>
               <p>Phone: +233 (0) 302 000 000</p>
             </div>
           </section>

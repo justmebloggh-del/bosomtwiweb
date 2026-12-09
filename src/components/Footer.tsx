@@ -227,9 +227,9 @@ export default function Footer({ onNavigate, onCategoryClick }: FooterProps) {
               </li>
               <li className="flex items-center gap-3 text-sm text-white/40">
                 <Mail size={14} className="text-ashanti-gold shrink-0" />
-                <a href="mailto:bosomtwiweb@gmail.com"
+                <a href="mailto:admin@bosomtwiweb.com"
                   className="hover:text-ashanti-gold transition-colors">
-                  bosomtwiweb@gmail.com
+                  admin@bosomtwiweb.com
                 </a>
               </li>
             </ul>

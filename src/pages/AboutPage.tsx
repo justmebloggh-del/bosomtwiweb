@@ -151,7 +151,7 @@ export default function AboutPage({ onNavigate }: AboutPageProps) {
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-              <a href="mailto:press@bosomtwi.web"
+              <a href="mailto:admin@bosomtwiweb.com"
                 className="flex items-center gap-2 px-6 py-3 bg-ashanti-gold text-black font-black uppercase tracking-widest rounded-xl text-[11px] hover:bg-news-text hover:text-ashanti-gold transition-all">
                 <Radio size={13} /> Press Inquiry
               </a>

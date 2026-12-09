@@ -72,7 +72,7 @@ export default function ContactPage({ onBack }: { onBack?: () => void }) {
               {
                 Icon: Mail,
                 title: 'Editorial Email',
-                lines: ['bosomtwiweb@gmail.com'],
+                lines: ['admin@bosomtwiweb.com'],
               },
               {
                 Icon: Clock,

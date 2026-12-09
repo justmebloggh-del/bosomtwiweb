@@ -77,7 +77,7 @@ function ApplyForm({ role, onClose }: ApplyFormProps) {
       if (error) throw new Error(error.message);
       setStatus('success');
     } catch (err: any) {
-      setErrMsg(err.message || 'Failed to submit. Email us at careers@bosomtwi.web');
+      setErrMsg(err.message || 'Failed to submit. Email us at admin@bosomtwiweb.com');
       setStatus('error');
     }
   };
@@ -229,9 +229,9 @@ export default function CareersPage() {
         <div className="mt-12 p-6 bg-news-card border border-news-border rounded-2xl text-center">
           <p className="font-bold text-news-text mb-1">Don't see a matching role?</p>
           <p className="text-news-muted text-sm mb-4">Send a speculative application — we're always looking for exceptional talent.</p>
-          <a href="mailto:careers@bosomtwi.web"
+          <a href="mailto:admin@bosomtwiweb.com"
             className="inline-flex items-center gap-2 px-6 py-3 bg-ashanti-gold/10 border border-ashanti-gold/30 text-ashanti-gold font-black uppercase tracking-widest rounded-xl text-[11px] hover:bg-ashanti-gold hover:text-black transition-all">
-            <Send size={12} /> careers@bosomtwi.web
+            <Send size={12} /> admin@bosomtwiweb.com
           </a>
         </div>
       </div>

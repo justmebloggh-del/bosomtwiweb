@@ -125,7 +125,7 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               <li>Data portability — receive your data in a machine-readable format.</li>
               <li>Withdraw consent at any time (e.g., unsubscribe from newsletters).</li>
             </ul>
-            <p className="mt-3">To exercise any of these rights, email us at <a href="mailto:privacy@bosomtwi.web" className="text-ashanti-gold hover:underline">privacy@bosomtwi.web</a>. We will respond within 30 days.</p>
+            <p className="mt-3">To exercise any of these rights, email us at <a href="mailto:admin@bosomtwiweb.com" className="text-ashanti-gold hover:underline">admin@bosomtwiweb.com</a>. We will respond within 30 days.</p>
           </section>
 
           <section>
@@ -148,7 +148,7 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             <div className="mt-4 p-6 bg-gray-50 rounded-2xl border border-brand-secondary/10 space-y-1 text-sm">
               <p><strong>Bosomtwi Web Media</strong></p>
               <p>Kumasi, Ashanti Region, Ghana</p>
-              <p>Email: <a href="mailto:privacy@bosomtwi.web" className="text-ashanti-gold hover:underline">privacy@bosomtwi.web</a></p>
+              <p>Email: <a href="mailto:admin@bosomtwiweb.com" className="text-ashanti-gold hover:underline">admin@bosomtwiweb.com</a></p>
               <p>Phone: +233 (0) 302 000 000</p>
             </div>
           </section>

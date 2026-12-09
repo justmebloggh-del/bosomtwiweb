@@ -78,7 +78,7 @@ export default function SubmitStoryPage({ onNavigate }: SubmitStoryPageProps) {
       setForm({ name: '', email: '', phone: '', title: '', category: CATEGORIES[0], story: '', source: '' });
       clearPhoto();
     } catch (err: any) {
-      setErrorMsg(err.message || 'Could not submit your story. Please email us at bosomtwiweb@gmail.com');
+      setErrorMsg(err.message || 'Could not submit your story. Please email us at admin@bosomtwiweb.com');
       setStatus('error');
     }
   };

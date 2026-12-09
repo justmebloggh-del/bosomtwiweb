@@ -122,7 +122,7 @@ export default function EditorialsPage({ articles, onArticleClick, loading }: Ed
                 All editorials represent the views of named authors and not necessarily those of Bosomtwi Web. We welcome diverse, evidence-based perspectives.
               </p>
               <p className="text-[10px] font-black uppercase tracking-widest text-news-muted">Submit your column →</p>
-              <a href="mailto:editorial@bosomtwi.web" className="text-sm font-bold text-ashanti-gold hover:underline">editorial@bosomtwi.web</a>
+              <a href="mailto:admin@bosomtwiweb.com" className="text-sm font-bold text-ashanti-gold hover:underline">admin@bosomtwiweb.com</a>
             </div>
 
             {articles.filter(a => a.category === 'Politics').slice(0, 3).map(article => (
