@@ -40,6 +40,8 @@ import { LiteEmbed, LiteImage } from '../components/LiteMedia';
 import { isLiteMode, withoutAutoplay } from '../lib/liteMode';
 import { saveArticle } from '../lib/offlineStore';
 import KeyPointsBox from '../components/KeyPointsBox';
+import VideoFacade from '../components/VideoFacade';
+import { videoObjectsFor, parseVideo } from '../lib/video';
 import { currentPageUrl, shareUtm, withUtm } from '../lib/links';
 
 interface ArticleViewProps {
@@ -150,15 +152,28 @@ function resolveEmbed(url: string): EmbedResult {
   return { tag: 'iframe', src: url };
 }
 
+// YouTube, Vimeo and Dailymotion get a tap-to-play picture (the heavy player loads only on tap).
+// Other hosts keep the old behaviour: a direct iframe, held back in Lite mode.
+function FacadeOrEmbed({ url, src, poster }: { url: string; src: string; poster?: string | null }) {
+  const info = parseVideo(url);
+  if (info && (info.provider === 'youtube' || info.provider === 'vimeo' || info.provider === 'dailymotion')) {
+    return <VideoFacade url={url} embedSrc={withoutAutoplay(src)} poster={poster} />;
+  }
+  return (
+    <LiteEmbed><iframe className="w-full h-full" src={withoutAutoplay(src)}
+      title="Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowFullScreen style={{ border: 'none' }} /></LiteEmbed>
+  );
+}
+
 function renderVideoEmbed(url: string, key: string): ReactElement {
   const embed = resolveEmbed(url);
+  const vertical = !!parseVideo(url)?.vertical;
   return (
-    <div key={key} className="my-8 rounded-2xl shadow-lg overflow-hidden aspect-video bg-gray-900">
+    <div key={key} className={`my-8 rounded-2xl shadow-lg overflow-hidden bg-gray-900 ${vertical ? '' : 'aspect-video'}`}>
       {embed.tag === 'video'
         ? <video src={embed.src} controls preload={isLiteMode() ? 'none' : 'metadata'} className="w-full h-full" />
-        : <LiteEmbed><iframe className="w-full h-full" src={withoutAutoplay(embed.src)}
-            title="Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen style={{ border: 'none' }} /></LiteEmbed>
+        : <FacadeOrEmbed url={url} src={embed.src} />
       }
     </div>
   );
@@ -356,6 +371,14 @@ export default function ArticleView({ article, onBack, relatedArticles, onArticl
         { '@type': 'ListItem', position: 3, name: headline, item: canonicalUrl },
       ],
     };
+    // One VideoObject per playable video (main field + [video] tags), only when Google's required fields exist.
+    videoObjectsFor({ title: article.title, description, publishedAt: article.publishedAt, image: article.image, videoUrl: article.videoUrl, content: article.content })
+      .forEach((ld, i) => {
+        const s = document.createElement('script');
+        s.type = 'application/ld+json'; s.id = `article-video-ld-${i}`; s.textContent = JSON.stringify(ld);
+        document.head.appendChild(s);
+      });
+
     const ldScript = document.createElement('script');
     ldScript.type = 'application/ld+json';
     ldScript.id = 'article-ld';
@@ -377,6 +400,7 @@ export default function ArticleView({ article, onBack, relatedArticles, onArticl
       }
       document.getElementById('article-ld')?.remove();
       document.getElementById('article-breadcrumb-ld')?.remove();
+      document.querySelectorAll('[id^="article-video-ld-"]').forEach(el => el.remove());
     };
   }, [article]);
 
@@ -594,12 +618,10 @@ export default function ArticleView({ article, onBack, relatedArticles, onArticl
                 : article.videoUrl;
               const embed = resolveEmbed(url);
               return (
-                <div className="mt-10 mb-8 rounded-2xl shadow-xl overflow-hidden aspect-video bg-gray-900">
+                <div className={`mt-10 mb-8 rounded-2xl shadow-xl overflow-hidden bg-gray-900 ${parseVideo(url)?.vertical ? '' : 'aspect-video'}`}>
                   {embed.tag === 'video'
                     ? <video src={embed.src} controls preload={isLiteMode() ? 'none' : 'metadata'} className="w-full h-full" />
-                    : <LiteEmbed><iframe className="w-full h-full" src={withoutAutoplay(embed.src)}
-                        title="Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowFullScreen style={{ border: 'none' }} /></LiteEmbed>
+                    : <FacadeOrEmbed url={url} src={embed.src} poster={article.image} />
                   }
                 </div>
               );

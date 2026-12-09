@@ -5,6 +5,7 @@
 // deliberately avoids Node-only and Edge-only APIs (no @supabase/supabase-js,
 // no fs) to stay safe in either place.
 import { CATEGORY_DESCRIPTIONS } from './categoryMeta';
+import { videoObjectsFor } from './video';
 
 export const SITE_URL = 'https://bosomtwiweb.com';
 export const SITE_NAME = 'Bosomtwi Web';
@@ -22,6 +23,7 @@ export interface ArticleRow {
   content: string;
   image: string;
   status: string;
+  video_url?: string | null;
 }
 
 function env(name: string): string {
@@ -40,7 +42,7 @@ export function getSupabaseConfig() {
 export async function fetchArticleBySlug(slug: string): Promise<ArticleRow | null> {
   const { url, anonKey } = getSupabaseConfig();
   if (!url || !anonKey) return null;
-  const cols = 'id,title,slug,category,author,published_at,updated_at,excerpt,content,image,status';
+  const cols = 'id,title,slug,category,author,published_at,updated_at,excerpt,content,image,status,video_url';
   const endpoint = `${url}/rest/v1/articles?slug=eq.${encodeURIComponent(slug)}&status=eq.published&select=${cols}&limit=1`;
   try {
     const res = await fetch(endpoint, { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } });
@@ -232,7 +234,7 @@ export function articleHead(article: ArticleRow, canonicalBase = SITE_URL): Head
     articlePublishedTime: article.published_at,
     articleModifiedTime: modified,
     articleSection: article.category,
-    jsonLdExtra: [newsArticle, breadcrumb],
+    jsonLdExtra: [newsArticle, breadcrumb, ...videoObjectsFor({ title: article.title, description, publishedAt: article.published_at, image: article.image, videoUrl: article.video_url, content: article.content })],
   };
 }
 
