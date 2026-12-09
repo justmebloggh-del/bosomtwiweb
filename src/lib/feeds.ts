@@ -5,7 +5,7 @@
 // REST with the anon key, subject to the same RLS as the client.
 import { getSupabaseConfig, SITE_URL, SITE_NAME } from './seo';
 
-const STATIC_PATHS = ['', '/trending', '/videos', '/live', '/archives', '/advertise', '/community', '/contact', '/submit', '/privacy', '/terms', '/about', '/factcheck', '/editorials', '/podcasts', '/careers', '/directory'];
+const STATIC_PATHS = ['', '/trending', '/videos', '/live', '/archives', '/advertise', '/community', '/contact', '/submit', '/privacy', '/terms', '/about', '/factcheck', '/editorials', '/podcasts', '/careers', '/directory', '/notices', '/projects'];
 const NEWS_WINDOW_MS = 48 * 60 * 60 * 1000;
 const PAGE = 1000; // PostgREST returns at most 1000 rows per request
 
@@ -42,9 +42,43 @@ async function query(select: string, opts: { limit?: number; since?: string } = 
   }
 }
 
+// Approved notices for the sitemap. If the notices table is missing or the
+// request fails, the sitemap simply omits them rather than failing.
+async function approvedNotices(): Promise<Row[]> {
+  const { url, anonKey } = getSupabaseConfig();
+  if (!url || !anonKey) return [];
+  try {
+    const res = await fetch(`${url}/rest/v1/notices?select=slug,approved_at,created_at&status=eq.approved&order=created_at.desc&limit=1000`, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+    });
+    if (!res.ok) return [];
+    const rows = await res.json();
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+}
+
+async function publishedProjects(): Promise<Row[]> {
+  const { url, anonKey } = getSupabaseConfig();
+  if (!url || !anonKey) return [];
+  try {
+    const res = await fetch(`${url}/rest/v1/projects?select=slug,updated_at&published=eq.true&order=updated_at.desc&limit=1000`, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+    });
+    if (!res.ok) return [];
+    const rows = await res.json();
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function buildSitemap(): Promise<string | null> {
   const articles = await query('slug,id,published_at,updated_at');
   if (!articles) return null;
+  const notices = await approvedNotices();
+  const projects = await publishedProjects();
   const urls = [
     ...STATIC_PATHS.map(p => ({ loc: `${SITE_URL}${p}`, lastmod: '', freq: p === '' ? 'hourly' : 'weekly', pri: p === '' ? '1.0' : '0.7' })),
     ...articles.map(a => ({
@@ -52,6 +86,18 @@ export async function buildSitemap(): Promise<string | null> {
       lastmod: String(a.updated_at || a.published_at || '').split('T')[0],
       freq: 'weekly',
       pri: '0.8',
+    })),
+    ...projects.map(p => ({
+      loc: `${SITE_URL}/projects/${esc(p.slug)}`,
+      lastmod: String(p.updated_at || '').split('T')[0],
+      freq: 'weekly',
+      pri: '0.6',
+    })),
+    ...notices.map(n => ({
+      loc: `${SITE_URL}/notices/${esc(n.slug)}`,
+      lastmod: String(n.approved_at || n.created_at || '').split('T')[0],
+      freq: 'monthly',
+      pri: '0.5',
     })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>

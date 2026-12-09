@@ -35,6 +35,14 @@ import AdBanner from '../components/AdBanner';
 import ReadingProgress from '../components/ReadingProgress';
 import PublishModal from '../components/PublishModal';
 import { supabase, optimizedImageUrl } from '../lib/supabase';
+import PreferredSourceButton from '../components/PreferredSourceButton';
+import { LiteEmbed, LiteImage } from '../components/LiteMedia';
+import { isLiteMode, withoutAutoplay } from '../lib/liteMode';
+import { saveArticle } from '../lib/offlineStore';
+import KeyPointsBox from '../components/KeyPointsBox';
+import VideoFacade from '../components/VideoFacade';
+import { videoObjectsFor, parseVideo } from '../lib/video';
+import { currentPageUrl, shareUtm, withUtm } from '../lib/links';
 
 interface ArticleViewProps {
   article: Article;
@@ -144,15 +152,28 @@ function resolveEmbed(url: string): EmbedResult {
   return { tag: 'iframe', src: url };
 }
 
+// YouTube, Vimeo and Dailymotion get a tap-to-play picture (the heavy player loads only on tap).
+// Other hosts keep the old behaviour: a direct iframe, held back in Lite mode.
+function FacadeOrEmbed({ url, src, poster }: { url: string; src: string; poster?: string | null }) {
+  const info = parseVideo(url);
+  if (info && (info.provider === 'youtube' || info.provider === 'vimeo' || info.provider === 'dailymotion')) {
+    return <VideoFacade url={url} embedSrc={withoutAutoplay(src)} poster={poster} />;
+  }
+  return (
+    <LiteEmbed><iframe className="w-full h-full" src={withoutAutoplay(src)}
+      title="Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowFullScreen style={{ border: 'none' }} /></LiteEmbed>
+  );
+}
+
 function renderVideoEmbed(url: string, key: string): ReactElement {
   const embed = resolveEmbed(url);
+  const vertical = !!parseVideo(url)?.vertical;
   return (
-    <div key={key} className="my-8 rounded-2xl shadow-lg overflow-hidden aspect-video bg-gray-900">
+    <div key={key} className={`my-8 rounded-2xl shadow-lg overflow-hidden bg-gray-900 ${vertical ? '' : 'aspect-video'}`}>
       {embed.tag === 'video'
-        ? <video src={embed.src} controls className="w-full h-full" />
-        : <iframe className="w-full h-full" src={embed.src}
-            title="Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen style={{ border: 'none' }} />
+        ? <video src={embed.src} controls preload={isLiteMode() ? 'none' : 'metadata'} className="w-full h-full" />
+        : <FacadeOrEmbed url={url} src={embed.src} />
       }
     </div>
   );
@@ -212,7 +233,7 @@ function renderBody(content: string): ReactElement[] {
     const t = lines[i].trim();
     if (t.startsWith('[image]') && t.endsWith('[/image]')) {
       const url = t.slice(7, -8);
-      if (url) { flush(); out.push(<figure key={`img${n++}`} className="my-8 rounded-2xl overflow-hidden shadow-lg"><img src={optimizedImageUrl(url, 900)} alt="" loading="lazy" className="w-full h-auto object-cover" /></figure>); continue; }
+      if (url) { flush(); out.push(<figure key={`img${n++}`} className="my-8 rounded-2xl overflow-hidden shadow-lg"><LiteImage src={optimizedImageUrl(url, 900)} loading="lazy" className="w-full h-auto object-cover" /></figure>); continue; }
     }
     if (t.startsWith('[video]') && t.endsWith('[/video]')) {
       const url = t.slice(7, -8);
@@ -223,7 +244,7 @@ function renderBody(content: string): ReactElement[] {
       const [url, filename, sizeStr] = inner.split('|');
       if (url) { flush(); out.push(renderFileAttachment(url, filename || 'Document', Number(sizeStr) || 0, `file${n++}`)); continue; }
     }
-    if (/^https?:\/\/.+\.(jpg|jpeg|png|gif|webp|svg)(\?.*)?$/i.test(t)) { flush(); out.push(<figure key={`bimg${n++}`} className="my-8 rounded-2xl overflow-hidden shadow-lg"><img src={optimizedImageUrl(t, 900)} alt="" loading="lazy" className="w-full h-auto object-cover" /></figure>); continue; }
+    if (/^https?:\/\/.+\.(jpg|jpeg|png|gif|webp|svg)(\?.*)?$/i.test(t)) { flush(); out.push(<figure key={`bimg${n++}`} className="my-8 rounded-2xl overflow-hidden shadow-lg"><LiteImage src={optimizedImageUrl(t, 900)} loading="lazy" className="w-full h-auto object-cover" /></figure>); continue; }
     if (/^https?:\/\/.+\.(mp4|webm|mov|avi|m4v)(\?.*)?$/i.test(t)) { flush(); out.push(renderVideoEmbed(t, `bvid${n++}`)); continue; }
     if (/^https?:\/\/(www\.)?(youtube\.com|youtu\.be|vimeo\.com|dailymotion\.com|tiktok\.com|twitch\.tv|clips\.twitch\.tv|facebook\.com)/i.test(t)) { flush(); out.push(renderVideoEmbed(t, `bvid${n++}`)); continue; }
     if (!t) { flush(); continue; }
@@ -283,6 +304,11 @@ export default function ArticleView({ article, onBack, relatedArticles, onArticl
   const [commentSuccess, setCommentSuccess] = useState(false);
 
   const readingTime = Math.max(1, Math.ceil((article.content?.split(' ').length ?? 0) / 200));
+
+  // Keep a copy for offline reading (last 20 articles, see lib/offlineStore.ts).
+  useEffect(() => {
+    if (!contentLoading && article.content) saveArticle(article).catch(() => {});
+  }, [article.id, article.content, contentLoading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Dynamic title + meta tags + JSON-LD ──────────────────────
   // Keeps client-side navigation consistent with the server-side meta
@@ -345,6 +371,14 @@ export default function ArticleView({ article, onBack, relatedArticles, onArticl
         { '@type': 'ListItem', position: 3, name: headline, item: canonicalUrl },
       ],
     };
+    // One VideoObject per playable video (main field + [video] tags), only when Google's required fields exist.
+    videoObjectsFor({ title: article.title, description, publishedAt: article.publishedAt, image: article.image, videoUrl: article.videoUrl, content: article.content })
+      .forEach((ld, i) => {
+        const s = document.createElement('script');
+        s.type = 'application/ld+json'; s.id = `article-video-ld-${i}`; s.textContent = JSON.stringify(ld);
+        document.head.appendChild(s);
+      });
+
     const ldScript = document.createElement('script');
     ldScript.type = 'application/ld+json';
     ldScript.id = 'article-ld';
@@ -366,6 +400,7 @@ export default function ArticleView({ article, onBack, relatedArticles, onArticl
       }
       document.getElementById('article-ld')?.remove();
       document.getElementById('article-breadcrumb-ld')?.remove();
+      document.querySelectorAll('[id^="article-video-ld-"]').forEach(el => el.remove());
     };
   }, [article]);
 
@@ -399,12 +434,15 @@ export default function ArticleView({ article, onBack, relatedArticles, onArticl
     }
   };
 
-  const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
+  // Share links carry UTM tags so shared traffic shows up per network in analytics.
+  // The page's canonical tag ignores the query string, so these never create duplicates.
+  const shareUrl = currentPageUrl();
   const shareText = `Read this on Bosomtwi Web: ${article.title}`;
+  const waUrl = withUtm(shareUrl, shareUtm('whatsapp'));
   const shareLinks = {
-    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
-    twitter:  `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`,
-    whatsapp: `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(withUtm(shareUrl, shareUtm('facebook')))}`,
+    twitter:  `https://twitter.com/intent/tweet?url=${encodeURIComponent(withUtm(shareUrl, shareUtm('twitter')))}&text=${encodeURIComponent(shareText)}`,
+    whatsapp: `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + waUrl)}`,
   };
 
   const copyToClipboard = () => {
@@ -548,6 +586,8 @@ export default function ArticleView({ article, onBack, relatedArticles, onArticl
                 className="w-full h-full object-cover" />
             </div>
 
+            <KeyPointsBox articleId={article.id} />
+
             {/* Body */}
             <div className="font-sans text-news-text/85 text-[17px] leading-relaxed selection:bg-ashanti-gold selection:text-black">
               {/* Pull-quote excerpt */}
@@ -578,12 +618,10 @@ export default function ArticleView({ article, onBack, relatedArticles, onArticl
                 : article.videoUrl;
               const embed = resolveEmbed(url);
               return (
-                <div className="mt-10 mb-8 rounded-2xl shadow-xl overflow-hidden aspect-video bg-gray-900">
+                <div className={`mt-10 mb-8 rounded-2xl shadow-xl overflow-hidden bg-gray-900 ${parseVideo(url)?.vertical ? '' : 'aspect-video'}`}>
                   {embed.tag === 'video'
-                    ? <video src={embed.src} controls className="w-full h-full" />
-                    : <iframe className="w-full h-full" src={embed.src}
-                        title="Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowFullScreen style={{ border: 'none' }} />
+                    ? <video src={embed.src} controls preload={isLiteMode() ? 'none' : 'metadata'} className="w-full h-full" />
+                    : <FacadeOrEmbed url={url} src={embed.src} poster={article.image} />
                   }
                 </div>
               );
@@ -599,6 +637,12 @@ export default function ArticleView({ article, onBack, relatedArticles, onArticl
                   {tag}
                 </span>
               ))}
+            </div>
+
+            {/* Google preferred source */}
+            <div className="mt-8 rounded-xl border border-news-border bg-news-card p-4">
+              <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-news-muted">See more of our stories on Google</p>
+              <PreferredSourceButton theme="light" />
             </div>
 
             {/* Comments */}

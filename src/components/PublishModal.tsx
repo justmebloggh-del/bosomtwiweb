@@ -1,4 +1,6 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import KeyPointsEditor from './KeyPointsEditor';
+import { EMPTY_KEY_POINTS, loadSummary, saveSummary, type KeyPointsState } from '../lib/summaries';
 import { X, FileText, Globe, Share2, Loader2, ImageIcon, AlertTriangle, CheckCircle, Upload, PenLine, Bold, Italic, Image, Play, Link2, Paperclip } from 'lucide-react';
 import { motion } from 'motion/react';
 import { User, Article } from '../types';
@@ -58,6 +60,14 @@ export default function PublishModal({ user, defaultCategory, editArticle, onClo
     isEdit ? toLocalInputValue((editArticle as any).scheduledAt) : ''
   );
   const currentStatus = isEdit ? (editArticle as any).status || 'published' : 'published';
+
+  // Key points (optional). Loaded when editing; saved AFTER the article, and a failure
+  // here never blocks publishing.
+  const [kp, setKp] = useState<KeyPointsState>(EMPTY_KEY_POINTS);
+  useEffect(() => {
+    if (!isEdit) return;
+    loadSummary(editArticle.id).then(s => { if (s) setKp(s); }, () => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -126,27 +136,37 @@ export default function PublishModal({ user, defaultCategory, editArticle, onClo
         scheduled_at: scheduledIso,
       };
 
+      const savedId = isEdit ? editArticle.id : String(Date.now());
+      let summaryNote = '';
+      const saveKeyPoints = async () => {
+        if (!kp.touched) return;
+        try { await saveSummary(savedId, kp); }
+        catch (e: any) { summaryNote = ` The story is saved, but the key points could not be: ${e.message}`; }
+      };
+
       if (isEdit) {
         const { error } = await supabase
           .from('articles')
           .update(payload)
           .eq('id', editArticle.id);
         if (error) throw new Error(error.message);
-        setStatus({ text: 'Article updated!', type: 'success' });
+        await saveKeyPoints();
+        setStatus({ text: 'Article updated!' + summaryNote, type: summaryNote ? 'error' : 'success' });
       } else {
         const { error } = await supabase.from('articles').insert({
-          id: String(Date.now()),
+          id: savedId,
           published_at: new Date().toISOString(),
           ...payload,
         });
         if (error) throw new Error(error.message);
+        await saveKeyPoints();
         setStatus({
-          text: finalStatus === 'draft' ? (isScheduled ? 'Draft saved — scheduled, publish it yourself when ready.' : 'Draft saved!') : 'Story is live!',
-          type: 'success',
+          text: (finalStatus === 'draft' ? (isScheduled ? 'Draft saved — scheduled, publish it yourself when ready.' : 'Draft saved!') : 'Story is live!') + summaryNote,
+          type: summaryNote ? 'error' : 'success',
         });
       }
 
-      setTimeout(() => { onPublished(); onClose(); }, 900);
+      setTimeout(() => { onPublished(); onClose(); }, summaryNote ? 4000 : 900);
     } catch (err: any) {
       setStatus({ text: err.message || 'Save failed. Check your connection.', type: 'error' });
     } finally {
@@ -583,6 +603,8 @@ export default function PublishModal({ user, defaultCategory, editArticle, onClo
             <p className="text-[10px] text-slate-500">
               💡 Tips: Use <span className="font-mono bg-slate-100 px-1">**text**</span> for bold, <span className="font-mono bg-slate-100 px-1">_text_</span> for italic, or use the toolbar above to insert links or attach PDF/Word/Excel/PowerPoint files readers can download.
             </p>
+
+            <KeyPointsEditor value={kp} onChange={setKp} title={form.title} content={form.content} />
 
             {/* Embedded media previews */}
             {(() => {

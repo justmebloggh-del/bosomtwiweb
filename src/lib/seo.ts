@@ -5,6 +5,7 @@
 // deliberately avoids Node-only and Edge-only APIs (no @supabase/supabase-js,
 // no fs) to stay safe in either place.
 import { CATEGORY_DESCRIPTIONS } from './categoryMeta';
+import { videoObjectsFor } from './video';
 
 export const SITE_URL = 'https://bosomtwiweb.com';
 export const SITE_NAME = 'Bosomtwi Web';
@@ -22,6 +23,7 @@ export interface ArticleRow {
   content: string;
   image: string;
   status: string;
+  video_url?: string | null;
 }
 
 function env(name: string): string {
@@ -40,7 +42,7 @@ export function getSupabaseConfig() {
 export async function fetchArticleBySlug(slug: string): Promise<ArticleRow | null> {
   const { url, anonKey } = getSupabaseConfig();
   if (!url || !anonKey) return null;
-  const cols = 'id,title,slug,category,author,published_at,updated_at,excerpt,content,image,status';
+  const cols = 'id,title,slug,category,author,published_at,updated_at,excerpt,content,image,status,video_url';
   const endpoint = `${url}/rest/v1/articles?slug=eq.${encodeURIComponent(slug)}&status=eq.published&select=${cols}&limit=1`;
   try {
     const res = await fetch(endpoint, { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } });
@@ -64,6 +66,48 @@ export async function fetchSlugRedirect(slug: string): Promise<string | null> {
     const rows = await res.json().catch(() => []);
     const target = Array.isArray(rows) && rows[0] ? (rows[0].new_slug as string) : null;
     return target && target !== slug ? target : null;
+  } catch {
+    return null;
+  }
+}
+
+export interface NoticeRow {
+  title: string;
+  slug: string;
+  type: string;
+  body: string;
+  photo_url: string | null;
+  town: string | null;
+  created_at: string;
+}
+
+// One approved notice by slug, with the anon key (RLS hides anything not approved).
+export async function fetchNoticeBySlug(slug: string): Promise<NoticeRow | null> {
+  const { url, anonKey } = getSupabaseConfig();
+  if (!url || !anonKey) return null;
+  const endpoint = `${url}/rest/v1/notices?slug=eq.${encodeURIComponent(slug)}&status=eq.approved&select=title,slug,type,body,photo_url,town,created_at&limit=1`;
+  try {
+    const res = await fetch(endpoint, { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } });
+    if (!res.ok) return null;
+    const rows = await res.json().catch(() => []);
+    return Array.isArray(rows) && rows[0] ? (rows[0] as NoticeRow) : null;
+  } catch {
+    return null;
+  }
+}
+
+export interface ProjectSeoRow { title: string; slug: string; summary: string; community: string | null; sector: string }
+
+// One published project by slug, with the anon key (RLS hides unpublished ones).
+export async function fetchProjectBySlug(slug: string): Promise<ProjectSeoRow | null> {
+  const { url, anonKey } = getSupabaseConfig();
+  if (!url || !anonKey) return null;
+  const endpoint = `${url}/rest/v1/projects?slug=eq.${encodeURIComponent(slug)}&published=eq.true&select=title,slug,summary,community,sector&limit=1`;
+  try {
+    const res = await fetch(endpoint, { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } });
+    if (!res.ok) return null;
+    const rows = await res.json().catch(() => []);
+    return Array.isArray(rows) && rows[0] ? (rows[0] as ProjectSeoRow) : null;
   } catch {
     return null;
   }
@@ -190,7 +234,7 @@ export function articleHead(article: ArticleRow, canonicalBase = SITE_URL): Head
     articlePublishedTime: article.published_at,
     articleModifiedTime: modified,
     articleSection: article.category,
-    jsonLdExtra: [newsArticle, breadcrumb],
+    jsonLdExtra: [newsArticle, breadcrumb, ...videoObjectsFor({ title: article.title, description, publishedAt: article.published_at, image: article.image, videoUrl: article.video_url, content: article.content })],
   };
 }
 
@@ -211,6 +255,26 @@ export function pageNotFoundHead(canonicalBase = SITE_URL): HeadOverrides {
     canonical: canonicalBase,
     ogType: 'website',
     robots: 'noindex, follow',
+  };
+}
+
+export function noticeHead(n: NoticeRow, canonicalBase = SITE_URL): HeadOverrides {
+  const canonical = `${canonicalBase}/notices/${n.slug}`;
+  return {
+    title: `${n.title} | ${SITE_NAME}`,
+    description: plainText(n.body, 160),
+    canonical,
+    ogType: 'article',
+    ogImage: n.photo_url || undefined,
+  };
+}
+
+export function projectHead(p: ProjectSeoRow, canonicalBase = SITE_URL): HeadOverrides {
+  return {
+    title: `${p.title} | ${SITE_NAME}`,
+    description: plainText(p.summary || `${p.title}${p.community ? ' in ' + p.community : ''}: status, budget and progress from the Bosomtwe District.`, 160),
+    canonical: `${canonicalBase}/projects/${p.slug}`,
+    ogType: 'article',
   };
 }
 
@@ -240,13 +304,20 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
   '/podcasts':  { title: `Podcasts | ${SITE_NAME}`, description: 'Listen to Bosomtwi Web podcasts.' },
   '/careers':   { title: `Careers | ${SITE_NAME}`, description: 'Work with the Bosomtwi Web newsroom.' },
   '/directory': { title: `Business Directory | ${SITE_NAME}`, description: 'Local businesses and services across the Bosomtwe District.' },
+  '/offline':   { title: `Saved articles | ${SITE_NAME}`, description: 'Articles saved on this device for offline reading.' },
+  '/notices':   { title: `Funeral Announcements & Community Notices | ${SITE_NAME}`, description: 'Funeral announcements, obituaries, memorials, thanksgiving services and public notices from the Bosomtwe District and the Ashanti Region.' },
+  '/projects':  { title: `Bosomtwe District Projects Tracker | ${SITE_NAME}`, description: 'Roads, water, schools, clinics and other projects in the Bosomtwe District: budget, progress, status and sources.' },
+  '/notices/submit': { title: `Place a Notice | ${SITE_NAME}`, description: 'Place a funeral announcement, obituary, memorial or public notice on Bosomtwi Web. Pay by mobile money.' },
   '/submit':    { title: `Submit a Story | ${SITE_NAME}`, description: 'Share a tip or submit a story to Bosomtwi Web.' },
 };
 
 export function staticPageHead(pathname: string, canonicalBase = SITE_URL): HeadOverrides | null {
   const meta = STATIC_PAGE_META[pathname];
   if (!meta) return null;
-  return { title: meta.title, description: meta.description, canonical: `${canonicalBase}${pathname}`, ogType: 'website' };
+  return {
+    title: meta.title, description: meta.description, canonical: `${canonicalBase}${pathname}`, ogType: 'website',
+    robots: pathname === '/offline' ? 'noindex, follow' : undefined, // per-device page, nothing for search engines
+  };
 }
 
 // Pages that exist only in the client app and should keep the default shell.

@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Article } from '../types';
+import { isLiteMode } from './liteMode';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
@@ -18,6 +19,7 @@ export function optimizedImageUrl(src: string, width: number, quality = 75): str
   if (!src) return src;
   const marker = '/storage/v1/object/public/';
   if (!src.includes(marker)) return src;
+  if (isLiteMode()) { width = Math.min(width, 480); quality = Math.min(quality, 50); } // Lite mode: much smaller files
   const base = src.replace(marker, '/storage/v1/render/image/public/');
   const sep = base.includes('?') ? '&' : '?';
   return `${base}${sep}width=${width}&quality=${quality}`;

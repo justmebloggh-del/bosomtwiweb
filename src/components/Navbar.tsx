@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
-import { Menu, Search, LogOut, ChevronDown, Radio, TrendingUp, Video, Archive, X, LayoutGrid, Tv, ChevronRight, Newspaper, Briefcase, Trophy, Film, Globe, GraduationCap, Heart, ShieldCheck, Mic, Building2, Users, PenLine, Send, Info, Phone } from 'lucide-react';
+import LiteToggle from './LiteToggle';
+import PushAlertsPanel from './PushAlertsPanel';
+import { Menu, Search, LogOut, ChevronDown, Radio, TrendingUp, Video, Archive, X, LayoutGrid, Tv, ChevronRight, Newspaper, Briefcase, Trophy, Film, Globe, GraduationCap, Heart, ShieldCheck, Mic, Building2, Users, PenLine, Send, Info, Phone, ScrollText } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 function FacebookIcon({ size = 14, className }: { size?: number; className?: string }) {
@@ -61,6 +63,7 @@ const QUICK_LINKS = [
   { id: 'videos',   label: 'Videos',   Icon: Video },
   { id: 'live',     label: 'Live',     Icon: Radio, live: true },
   { id: 'archives', label: 'Archives', Icon: Archive },
+  { id: 'notices',  label: 'Notices',  Icon: ScrollText },
 ];
 
 const SOCIAL = [
@@ -474,6 +477,11 @@ export default function Navbar({ user, onLogout, onLoginClick, onCategoryClick, 
                     className="w-1.5 h-1.5 bg-white rounded-full" />
                   Watch Live
                 </button>
+              </div>
+
+              <div className="px-5 py-3 border-b border-news-border">
+                <LiteToggle />
+                <div className="mt-1"><PushAlertsPanel tone="light" /></div>
               </div>
 
               <div className="flex-1 overflow-y-auto py-4 px-4">

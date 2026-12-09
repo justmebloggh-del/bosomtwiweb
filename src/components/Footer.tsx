@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { MapPin, Phone, Mail, ArrowUpRight, Radio } from 'lucide-react';
 import { openCookieSettings } from '../lib/consent';
+import PreferredSourceButton from './PreferredSourceButton';
+import LiteToggle from './LiteToggle';
+import PushAlertsPanel from './PushAlertsPanel';
+import { WHATSAPP_CHANNEL_URL, whatsappTipUrl } from '../lib/links';
 
 function FacebookIcon({ size = 16 }: { size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>;
@@ -40,6 +44,8 @@ const QUICK_LINKS = [
   { label: 'Fact Check',        page: 'factcheck' },
   { label: 'Business Directory',page: 'directory' },
   { label: 'Community',         page: 'community' },
+  { label: 'Notices',           page: 'notices' },
+  { label: 'District Projects', page: 'projects' },
   { label: 'Submit a Story',    page: 'submit' },
   { label: 'Advertise',         page: 'advertise' },
 ];
@@ -59,9 +65,9 @@ function FooterLink({ href, onNavigate, className, children }: { href: string; o
     </a>
   );
 }
+const tipUrl = whatsappTipUrl();
 const pageHref = (page: string) => (page === 'home' ? '/' : '/' + page);
 
-const WHATSAPP_CHANNEL_URL = 'https://whatsapp.com/channel/0029VaDxjSPKgsNn2w0XDI1k';
 
 const SOCIAL = [
   { Icon: WhatsAppIcon,  href: WHATSAPP_CHANNEL_URL, label: 'WhatsApp Channel' },
@@ -140,7 +146,7 @@ export default function Footer({ onNavigate, onCategoryClick }: FooterProps) {
                 this div is auto-upgraded into Google's own button. */}
             <div className="mb-6">
               <p className="text-white/40 text-[11px] font-bold uppercase tracking-widest mb-2">See more of our stories on Google</p>
-              <div google-add-preferred-source-btn="" data-theme="dark"></div>
+              <PreferredSourceButton theme="dark" />
             </div>
 
             {/* Live TV + WhatsApp Channel pills */}
@@ -157,6 +163,13 @@ export default function Footer({ onNavigate, onCategoryClick }: FooterProps) {
                 Follow on WhatsApp
                 <ArrowUpRight size={11} />
               </a>
+              {tipUrl && (
+                <a href={tipUrl} target="_blank" rel="noopener noreferrer"
+                  className="flex min-h-[44px] items-center gap-2 px-4 py-2.5 border border-[#25D366] text-[#25D366] hover:bg-[#25D366] hover:text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all">
+                  <WhatsAppIcon size={12} />
+                  Send us a tip on WhatsApp
+                </a>
+              )}
             </div>
           </div>
 
@@ -204,6 +217,8 @@ export default function Footer({ onNavigate, onCategoryClick }: FooterProps) {
                   </FooterLink>
                 </li>
               ))}
+              <li><LiteToggle variant="link" /></li>
+              <li><PushAlertsPanel /></li>
               <li>
                 <button onClick={openCookieSettings}
                   className="text-sm text-white/40 hover:text-ashanti-gold transition-colors font-medium">
