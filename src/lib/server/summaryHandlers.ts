@@ -27,7 +27,7 @@ const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...extra } });
 
 // ── Who is calling? ──
-async function isStaff(token: string): Promise<boolean> {
+export async function isStaff(token: string): Promise<boolean> {
   const { url, anonKey } = getSupabaseConfig();
   if (!url || !anonKey || !token) return false;
   try {

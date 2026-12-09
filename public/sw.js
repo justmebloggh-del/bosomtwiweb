@@ -131,3 +131,44 @@ async function swrImage(req) {
   if (hit) { refresh.catch(() => {}); return hit; }
   return (await refresh) || fetch(req);
 }
+
+// ── Push alerts (opt-in; see src/lib/push.ts) ──
+// The push itself carries no text. We ask our own server what to show, so the
+// alert never passes through the browser vendor's push service. Browsers require
+// a visible notification for every push, so if the lookup fails we show a generic one.
+self.addEventListener('push', event => {
+  event.waitUntil((async () => {
+    let alert = null;
+    try {
+      const sub = await self.registration.pushManager.getSubscription();
+      if (sub) {
+        const res = await fetch('/api/push/latest', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ endpoint: sub.endpoint }),
+        });
+        if (res.ok) alert = (await res.json()).alert;
+      }
+    } catch { /* fall through to the generic notification */ }
+    await self.registration.showNotification(alert ? alert.title : 'Bosomtwi Web', {
+      body: alert ? alert.body : 'New update. Tap to read the latest news.',
+      icon: '/icon-192.png',
+      badge: '/favicon-32.png',
+      tag: 'bw-alert',
+      data: { url: alert && alert.url ? alert.url : '/' },
+    });
+  })());
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const raw = (event.notification.data && event.notification.data.url) || '/';
+  const target = new URL(raw, self.location.origin);
+  const url = target.origin === self.location.origin ? target.href : self.location.origin + '/'; // same-site only
+  event.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const w of wins) {
+      if (new URL(w.url).origin === self.location.origin && 'navigate' in w) { await w.focus(); return w.navigate(url); }
+    }
+    return self.clients.openWindow(url);
+  })());
+});

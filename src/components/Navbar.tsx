@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import LiteToggle from './LiteToggle';
+import PushAlertsPanel from './PushAlertsPanel';
 import { Menu, Search, LogOut, ChevronDown, Radio, TrendingUp, Video, Archive, X, LayoutGrid, Tv, ChevronRight, Newspaper, Briefcase, Trophy, Film, Globe, GraduationCap, Heart, ShieldCheck, Mic, Building2, Users, PenLine, Send, Info, Phone, ScrollText } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -480,6 +481,7 @@ export default function Navbar({ user, onLogout, onLoginClick, onCategoryClick, 
 
               <div className="px-5 py-3 border-b border-news-border">
                 <LiteToggle />
+                <div className="mt-1"><PushAlertsPanel tone="light" /></div>
               </div>
 
               <div className="flex-1 overflow-y-auto py-4 px-4">

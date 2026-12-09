@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, ReactNode } from 'react';
 import PublishModal from '../components/PublishModal';
 import WhatsAppDigestPanel from '../components/WhatsAppDigestPanel';
 import NoticesModeration from '../components/NoticesModeration';
+import PushSendPanel from '../components/PushSendPanel';
 import { supabase } from '../lib/supabase';
 import { User, Article } from '../types';
 import {
@@ -1246,6 +1247,7 @@ export default function AdminDashboard({ user }: { user: User }) {
                 </button>
               </div>
             </form>
+            <PushSendPanel />
           </div>
         )}
 

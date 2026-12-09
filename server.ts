@@ -17,6 +17,7 @@ import {
 } from './src/lib/seo';
 import { handleCheckout, handleVerify, handleWebhook } from './src/lib/server/noticeHandlers';
 import { handleSummarize } from './src/lib/server/summaryHandlers';
+import { handleSubscribe, handleUnsubscribe, handleSend, handleLatest } from './src/lib/server/pushHandlers';
 
 dotenv.config();
 
@@ -452,6 +453,10 @@ mountWebHandler('/api/notices/checkout', handleCheckout);
 mountWebHandler('/api/notices/verify', handleVerify);
 mountWebHandler('/api/paystack-webhook', handleWebhook);
 mountWebHandler('/api/summarize', handleSummarize);
+mountWebHandler('/api/push/subscribe', handleSubscribe);
+mountWebHandler('/api/push/unsubscribe', handleUnsubscribe);
+mountWebHandler('/api/push/send', handleSend);
+mountWebHandler('/api/push/latest', handleLatest);
 
 function authenticateToken(req: any, res: any, next: any) {
   const token = (req.headers.authorization || '').split(' ')[1];

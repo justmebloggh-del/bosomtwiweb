@@ -3,6 +3,7 @@ import { MapPin, Phone, Mail, ArrowUpRight, Radio } from 'lucide-react';
 import { openCookieSettings } from '../lib/consent';
 import PreferredSourceButton from './PreferredSourceButton';
 import LiteToggle from './LiteToggle';
+import PushAlertsPanel from './PushAlertsPanel';
 import { WHATSAPP_CHANNEL_URL, whatsappTipUrl } from '../lib/links';
 
 function FacebookIcon({ size = 16 }: { size?: number }) {
@@ -216,6 +217,7 @@ export default function Footer({ onNavigate, onCategoryClick }: FooterProps) {
                 </li>
               ))}
               <li><LiteToggle variant="link" /></li>
+              <li><PushAlertsPanel /></li>
               <li>
                 <button onClick={openCookieSettings}
                   className="text-sm text-white/40 hover:text-ashanti-gold transition-colors font-medium">
