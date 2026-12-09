@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, ReactNode } from 'react';
 import PublishModal from '../components/PublishModal';
+import WhatsAppDigestPanel from '../components/WhatsAppDigestPanel';
 import { supabase } from '../lib/supabase';
 import { User, Article } from '../types';
 import {
@@ -625,6 +626,8 @@ export default function AdminDashboard({ user }: { user: User }) {
                 + New Article
               </button>
             </div>
+
+            <WhatsAppDigestPanel articles={articles} />
 
             {/* Status filter pills */}
             <div className="flex gap-1.5 flex-wrap mb-3">

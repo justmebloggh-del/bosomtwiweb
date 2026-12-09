@@ -35,6 +35,8 @@ import AdBanner from '../components/AdBanner';
 import ReadingProgress from '../components/ReadingProgress';
 import PublishModal from '../components/PublishModal';
 import { supabase, optimizedImageUrl } from '../lib/supabase';
+import PreferredSourceButton from '../components/PreferredSourceButton';
+import { currentPageUrl, shareUtm, withUtm } from '../lib/links';
 
 interface ArticleViewProps {
   article: Article;
@@ -399,12 +401,15 @@ export default function ArticleView({ article, onBack, relatedArticles, onArticl
     }
   };
 
-  const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
+  // Share links carry UTM tags so shared traffic shows up per network in analytics.
+  // The page's canonical tag ignores the query string, so these never create duplicates.
+  const shareUrl = currentPageUrl();
   const shareText = `Read this on Bosomtwi Web: ${article.title}`;
+  const waUrl = withUtm(shareUrl, shareUtm('whatsapp'));
   const shareLinks = {
-    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
-    twitter:  `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`,
-    whatsapp: `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(withUtm(shareUrl, shareUtm('facebook')))}`,
+    twitter:  `https://twitter.com/intent/tweet?url=${encodeURIComponent(withUtm(shareUrl, shareUtm('twitter')))}&text=${encodeURIComponent(shareText)}`,
+    whatsapp: `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + waUrl)}`,
   };
 
   const copyToClipboard = () => {
@@ -599,6 +604,12 @@ export default function ArticleView({ article, onBack, relatedArticles, onArticl
                   {tag}
                 </span>
               ))}
+            </div>
+
+            {/* Google preferred source */}
+            <div className="mt-8 rounded-xl border border-news-border bg-news-card p-4">
+              <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-news-muted">See more of our stories on Google</p>
+              <PreferredSourceButton theme="light" />
             </div>
 
             {/* Comments */}

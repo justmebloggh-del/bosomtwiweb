@@ -3,6 +3,9 @@ import { motion, AnimatePresence } from 'motion/react';
 import { PenLine, Check, AlertCircle, Loader2, Image, FileText, ShieldCheck, Upload, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import KenteBanner from '../components/KenteBanner';
+import { whatsappTipUrl } from '../lib/links';
+
+const tipUrl = whatsappTipUrl();
 
 interface SubmitStoryPageProps {
   onNavigate?: (page: string) => void;
@@ -113,6 +116,13 @@ export default function SubmitStoryPage({ onNavigate }: SubmitStoryPageProps) {
                 ))}
               </div>
             </div>
+
+            {tipUrl && (
+              <a href={tipUrl} target="_blank" rel="noopener noreferrer"
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-5 py-3 text-xs font-black uppercase tracking-widest text-white transition-all hover:bg-[#1ebe59] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]">
+                Send us a tip on WhatsApp
+              </a>
+            )}
 
             <div className="p-5 bg-ashanti-green/10 border border-ashanti-green/20 rounded-2xl">
               <p className="text-[10px] font-black uppercase tracking-widest text-ashanti-gold mb-2">What happens next?</p>
