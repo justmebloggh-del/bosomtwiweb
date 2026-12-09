@@ -8,7 +8,7 @@ import 'dotenv/config';
 import { createClient } from '@supabase/supabase-js';
 
 const BASE = 'https://bosomtwiweb.com';
-const STATIC_PATHS = ['', '/trending', '/videos', '/live', '/archives', '/advertise', '/community', '/contact', '/submit', '/privacy', '/terms', '/about', '/factcheck', '/editorials', '/podcasts', '/careers', '/directory'];
+const STATIC_PATHS = ['', '/trending', '/videos', '/live', '/archives', '/advertise', '/community', '/contact', '/submit', '/privacy', '/terms', '/about', '/factcheck', '/editorials', '/podcasts', '/careers', '/directory', '/notices'];
 
 const url = process.env.VITE_SUPABASE_URL;
 const key = process.env.VITE_SUPABASE_ANON_KEY;
@@ -34,7 +34,15 @@ async function getPublishedArticles() {
   return data ?? [];
 }
 
+async function getApprovedNotices() {
+  if (!url || !key) return [];
+  const { data, error } = await createClient(url, key).from('notices').select('slug,approved_at,created_at').eq('status', 'approved');
+  if (error) { console.warn('[sitemap] Notices not included:', error.message); return []; }
+  return data ?? [];
+}
+
 const articles = await getPublishedArticles();
+const notices = await getApprovedNotices();
 
 // Static pages have no tracked modification date, so <lastmod> is omitted
 // for them (optional per the sitemap spec) rather than stamping every one
@@ -51,6 +59,12 @@ const urls = [
     lastmod: (a.updated_at || a.published_at || '').split('T')[0] || null,
     changefreq: 'weekly',
     priority: '0.8',
+  })),
+  ...notices.map(n => ({
+    loc: `${BASE}/notices/${n.slug}`,
+    lastmod: (n.approved_at || n.created_at || '').split('T')[0] || null,
+    changefreq: 'monthly',
+    priority: '0.5',
   })),
 ];
 

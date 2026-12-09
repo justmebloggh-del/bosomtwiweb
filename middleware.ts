@@ -21,8 +21,10 @@ import {
   categoryHead,
   CLIENT_ONLY_PATHS,
   fetchArticleBySlug,
+  fetchNoticeBySlug,
   fetchSlugRedirect,
   normalizePath,
+  noticeHead,
   pageNotFoundHead,
   PATH_REDIRECTS,
   injectHead,
@@ -34,7 +36,7 @@ import {
 // with a dot, plus /assets/) are excluded so they bypass the middleware.
 // Paths nothing below claims get a real 404.
 export const config = {
-  matcher: ['/((?!assets/|.*\\.).+)', '/sitemap.xml', '/news-sitemap.xml', '/feed.xml'],
+  matcher: ['/((?!assets/|api/|.*\\.).+)', '/sitemap.xml', '/news-sitemap.xml', '/feed.xml'],
 };
 
 const FEED_BUILDERS: Record<string, { build: () => Promise<string | null>; type: string }> = {
@@ -101,6 +103,21 @@ export default async function middleware(request: Request): Promise<Response> {
   if (categoryMatch) {
     const category = decodeURIComponent(categoryMatch[1]);
     return new Response(injectHead(html, categoryHead(category)), {
+      status: 200,
+      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': LIVE_CACHE },
+    });
+  }
+
+  const noticeMatch = pathname.match(/^\/notices\/([^/]+)$/);
+  if (noticeMatch && noticeMatch[1] !== 'submit') {
+    const notice = await fetchNoticeBySlug(decodeURIComponent(noticeMatch[1]));
+    if (!notice) {
+      return new Response(injectHead(html, notFoundHead()), {
+        status: 404,
+        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': NOT_FOUND_CACHE },
+      });
+    }
+    return new Response(injectHead(html, noticeHead(notice)), {
       status: 200,
       headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': LIVE_CACHE },
     });

@@ -69,6 +69,31 @@ export async function fetchSlugRedirect(slug: string): Promise<string | null> {
   }
 }
 
+export interface NoticeRow {
+  title: string;
+  slug: string;
+  type: string;
+  body: string;
+  photo_url: string | null;
+  town: string | null;
+  created_at: string;
+}
+
+// One approved notice by slug, with the anon key (RLS hides anything not approved).
+export async function fetchNoticeBySlug(slug: string): Promise<NoticeRow | null> {
+  const { url, anonKey } = getSupabaseConfig();
+  if (!url || !anonKey) return null;
+  const endpoint = `${url}/rest/v1/notices?slug=eq.${encodeURIComponent(slug)}&status=eq.approved&select=title,slug,type,body,photo_url,town,created_at&limit=1`;
+  try {
+    const res = await fetch(endpoint, { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } });
+    if (!res.ok) return null;
+    const rows = await res.json().catch(() => []);
+    return Array.isArray(rows) && rows[0] ? (rows[0] as NoticeRow) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function escapeHtml(input: string): string {
   return String(input ?? '')
     .replace(/&/g, '&amp;')
@@ -214,6 +239,17 @@ export function pageNotFoundHead(canonicalBase = SITE_URL): HeadOverrides {
   };
 }
 
+export function noticeHead(n: NoticeRow, canonicalBase = SITE_URL): HeadOverrides {
+  const canonical = `${canonicalBase}/notices/${n.slug}`;
+  return {
+    title: `${n.title} | ${SITE_NAME}`,
+    description: plainText(n.body, 160),
+    canonical,
+    ogType: 'article',
+    ogImage: n.photo_url || undefined,
+  };
+}
+
 export function categoryHead(category: string, canonicalBase = SITE_URL): HeadOverrides {
   const description = CATEGORY_DESCRIPTIONS[category] || `Latest ${category} news from ${SITE_NAME}.`;
   return {
@@ -240,6 +276,8 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
   '/podcasts':  { title: `Podcasts | ${SITE_NAME}`, description: 'Listen to Bosomtwi Web podcasts.' },
   '/careers':   { title: `Careers | ${SITE_NAME}`, description: 'Work with the Bosomtwi Web newsroom.' },
   '/directory': { title: `Business Directory | ${SITE_NAME}`, description: 'Local businesses and services across the Bosomtwe District.' },
+  '/notices':   { title: `Funeral Announcements & Community Notices | ${SITE_NAME}`, description: 'Funeral announcements, obituaries, memorials, thanksgiving services and public notices from the Bosomtwe District and the Ashanti Region.' },
+  '/notices/submit': { title: `Place a Notice | ${SITE_NAME}`, description: 'Place a funeral announcement, obituary, memorial or public notice on Bosomtwi Web. Pay by mobile money.' },
   '/submit':    { title: `Submit a Story | ${SITE_NAME}`, description: 'Share a tip or submit a story to Bosomtwi Web.' },
 };
 

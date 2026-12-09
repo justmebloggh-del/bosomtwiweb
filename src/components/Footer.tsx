@@ -42,6 +42,7 @@ const QUICK_LINKS = [
   { label: 'Fact Check',        page: 'factcheck' },
   { label: 'Business Directory',page: 'directory' },
   { label: 'Community',         page: 'community' },
+  { label: 'Notices',           page: 'notices' },
   { label: 'Submit a Story',    page: 'submit' },
   { label: 'Advertise',         page: 'advertise' },
 ];

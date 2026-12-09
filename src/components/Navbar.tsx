@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Menu, Search, LogOut, ChevronDown, Radio, TrendingUp, Video, Archive, X, LayoutGrid, Tv, ChevronRight, Newspaper, Briefcase, Trophy, Film, Globe, GraduationCap, Heart, ShieldCheck, Mic, Building2, Users, PenLine, Send, Info, Phone } from 'lucide-react';
+import { Menu, Search, LogOut, ChevronDown, Radio, TrendingUp, Video, Archive, X, LayoutGrid, Tv, ChevronRight, Newspaper, Briefcase, Trophy, Film, Globe, GraduationCap, Heart, ShieldCheck, Mic, Building2, Users, PenLine, Send, Info, Phone, ScrollText } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 function FacebookIcon({ size = 14, className }: { size?: number; className?: string }) {
@@ -61,6 +61,7 @@ const QUICK_LINKS = [
   { id: 'videos',   label: 'Videos',   Icon: Video },
   { id: 'live',     label: 'Live',     Icon: Radio, live: true },
   { id: 'archives', label: 'Archives', Icon: Archive },
+  { id: 'notices',  label: 'Notices',  Icon: ScrollText },
 ];
 
 const SOCIAL = [

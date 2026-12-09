@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, ReactNode } from 'react';
 import PublishModal from '../components/PublishModal';
 import WhatsAppDigestPanel from '../components/WhatsAppDigestPanel';
+import NoticesModeration from '../components/NoticesModeration';
 import { supabase } from '../lib/supabase';
 import { User, Article } from '../types';
 import {
@@ -11,7 +12,7 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts';
 
-const TABS = ['Articles', 'Analytics', 'Authors', 'Inbox', 'Comments', 'Breaking News', 'TV', 'Podcasts', 'Advertise', 'Community', 'Settings'] as const;
+const TABS = ['Articles', 'Analytics', 'Authors', 'Inbox', 'Comments', 'Notices', 'Breaking News', 'TV', 'Podcasts', 'Advertise', 'Community', 'Settings'] as const;
 type Tab = (typeof TABS)[number];
 
 // Tabs visible only to admins — everything else is shared with journalists.
@@ -1185,6 +1186,8 @@ export default function AdminDashboard({ user }: { user: User }) {
         )}
 
         {/* ── Breaking News ───────────────────────────────────── */}
+        {tab === 'Notices' && <NoticesModeration user={user} />}
+
         {tab === 'Breaking News' && (
           <div className="max-w-2xl">
             <div className="flex items-center gap-3 mb-6">

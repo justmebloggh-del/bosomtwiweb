@@ -32,8 +32,11 @@ const PodcastsPage  = lazy(() => import('./pages/PodcastsPage'));
 const EditorialsPage = lazy(() => import('./pages/EditorialsPage'));
 const FactCheckPage = lazy(() => import('./pages/FactCheckPage'));
 const BusinessDirectoryPage = lazy(() => import('./pages/BusinessDirectoryPage'));
+const NoticesPage = lazy(() => import('./pages/NoticesPage'));
+const NoticeDetailPage = lazy(() => import('./pages/NoticeDetailPage'));
+const NoticeSubmitPage = lazy(() => import('./pages/NoticeSubmitPage'));
 
-type Page = 'home' | 'article' | 'category' | 'privacy' | 'terms' | 'advertise' | 'trending' | 'videos' | 'live' | 'archives' | 'admin' | 'login' | 'community' | 'contact' | 'submit' | 'about' | 'careers' | 'podcasts' | 'editorials' | 'factcheck' | 'directory';
+type Page = 'home' | 'article' | 'category' | 'privacy' | 'terms' | 'advertise' | 'trending' | 'videos' | 'live' | 'archives' | 'admin' | 'login' | 'community' | 'contact' | 'submit' | 'about' | 'careers' | 'podcasts' | 'editorials' | 'factcheck' | 'directory' | 'notices' | 'notice' | 'noticeSubmit';
 
 // ── Page title map ───────────────────────────────────────────────
 const PAGE_TITLES: Partial<Record<Page, string>> = {
@@ -56,7 +59,18 @@ const PAGE_TITLES: Partial<Record<Page, string>> = {
   editorials: 'Editorials & Opinion | Bosomtwi Web',
   factcheck: 'Fact Check | Bosomtwi Web',
   directory: 'Business Directory | Bosomtwi Web',
+  notices:   'Funeral Announcements & Community Notices | Bosomtwi Web',
+  noticeSubmit: 'Place a Notice | Bosomtwi Web',
 };
+
+// /notices, /notices/submit and /notices/<slug> → which page, and which notice.
+function parseNoticePath(path: string): { page: Page; slug: string } | null {
+  const m = path.replace(/\/+$/, '').match(/^\/notices(?:\/([^/]+))?$/);
+  if (!m) return null;
+  if (!m[1]) return { page: 'notices', slug: '' };
+  if (m[1] === 'submit') return { page: 'noticeSubmit', slug: '' };
+  return { page: 'notice', slug: decodeURIComponent(m[1]) };
+}
 
 // ── Spinner for Suspense fallback ────────────────────────────────
 function PageSpinner() {
@@ -112,6 +126,7 @@ export default function App() {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [pendingSlug, setPendingSlug] = useState<string | null>(null);
   const [contentLoading, setContentLoading] = useState(false);
+  const [noticeSlug, setNoticeSlug] = useState('');
 
   // ── Dynamic page title ───────────────────────────────────────
   useEffect(() => {
@@ -179,6 +194,8 @@ export default function App() {
       setCurrentPage('category');
       return;
     }
+    const np = parseNoticePath(path);
+    if (np) { setNoticeSlug(np.slug); setCurrentPage(np.page); return; }
     // Direct visits to static pages (/about, /factcheck, ...) used to fall
     // through to the homepage; open the matching page instead.
     const slug = path.replace(/^\/|\/$/g, '');
@@ -221,6 +238,9 @@ export default function App() {
       } else if (path.startsWith('/category/')) {
         const cat = decodeURIComponent(path.replace('/category/', ''));
         setActiveCategory(cat); setCurrentPage('category');
+      } else if (parseNoticePath(path)) {
+        const np = parseNoticePath(path)!;
+        setNoticeSlug(np.slug); setCurrentPage(np.page); setSelectedArticle(null);
       } else {
         const page = (path.replace('/', '') || 'home') as Page;
         setCurrentPage(page); setSelectedArticle(null);
@@ -299,7 +319,15 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
+  const goNotices = (sub = '') => {
+    history.pushState(null, '', '/notices' + (sub ? '/' + encodeURIComponent(sub) : ''));
+    const np = parseNoticePath(window.location.pathname)!;
+    setNoticeSlug(np.slug); setCurrentPage(np.page);
+    window.scrollTo(0, 0);
+  };
+
   const handleNavigate = (page: string) => {
+    if (page === 'notices') { goNotices(); return; }
     const knownPages: Page[] = ['home','article','category','privacy','terms','advertise','trending','videos','live','archives','admin','login','community','contact','submit','about','careers','podcasts','editorials','factcheck','directory'];
     if (knownPages.includes(page as Page)) {
       history.pushState(null, '', page === 'home' ? '/' : '/' + page);
@@ -410,6 +438,21 @@ export default function App() {
             {currentPage === 'submit' && (
               <motion.div key="submit" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
                 <SubmitStoryPage onNavigate={handleNavigate} />
+              </motion.div>
+            )}
+            {currentPage === 'notices' && (
+              <motion.div key="notices" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+                <NoticesPage onOpenNotice={goNotices} onPlaceNotice={() => goNotices('submit')} />
+              </motion.div>
+            )}
+            {currentPage === 'notice' && noticeSlug && (
+              <motion.div key={'notice-' + noticeSlug} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+                <NoticeDetailPage slug={noticeSlug} onBack={() => goNotices()} />
+              </motion.div>
+            )}
+            {currentPage === 'noticeSubmit' && (
+              <motion.div key="noticeSubmit" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+                <NoticeSubmitPage onViewNotices={() => goNotices()} />
               </motion.div>
             )}
             {currentPage === 'about' && (

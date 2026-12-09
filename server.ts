@@ -15,6 +15,7 @@ import {
   notFoundHead,
   staticPageHead,
 } from './src/lib/seo';
+import { handleCheckout, handleVerify, handleWebhook } from './src/lib/server/noticeHandlers';
 
 dotenv.config();
 
@@ -428,7 +429,27 @@ async function deleteUser(id: string) {
 // build); kept for local dev (`npm run dev`) and possible future revival.
 // Scoped to APP_URL instead of reflecting every origin.
 app.use(cors({ origin: process.env.APP_URL || 'http://localhost:3000' }));
+// The Paystack webhook signature covers the RAW body, so this route must be
+// parsed as raw bytes before express.json() touches it.
+app.use('/api/paystack-webhook', express.raw({ type: '*/*', limit: '100kb' }));
 app.use(express.json({ limit: '5mb' }));
+
+// Notice payment endpoints: the same Web-standard handlers the Vercel edge
+// functions in api/ use, adapted to Express for `npm run dev`.
+function mountWebHandler(route: string, handler: (r: Request) => Promise<Response>) {
+  app.all(route, async (req, res) => {
+    const origin = `${req.protocol}://${req.get('host')}`;
+    const body = req.method === 'GET' || req.method === 'HEAD' ? undefined
+      : Buffer.isBuffer(req.body) ? req.body.toString('utf8') : JSON.stringify(req.body ?? {});
+    const out = await handler(new Request(origin + req.originalUrl, { method: req.method, headers: req.headers as any, body }));
+    res.status(out.status);
+    out.headers.forEach((v, k) => res.setHeader(k, v));
+    res.send(await out.text());
+  });
+}
+mountWebHandler('/api/notices/checkout', handleCheckout);
+mountWebHandler('/api/notices/verify', handleVerify);
+mountWebHandler('/api/paystack-webhook', handleWebhook);
 
 function authenticateToken(req: any, res: any, next: any) {
   const token = (req.headers.authorization || '').split(' ')[1];
@@ -618,7 +639,7 @@ app.get('/rss.xml', (_, res) => res.redirect(308, '/feed.xml'));
 // static dist/ build (prod), so unknown slugs can 404 and real ones get
 // NewsArticle + BreadcrumbList JSON-LD the same way middleware.ts does.
 // ─────────────────────────────────────────────────────────────────
-const SEO_STATIC_PATHS = ['/privacy', '/terms', '/advertise', '/trending', '/videos', '/live', '/archives', '/community', '/contact', '/submit'];
+const SEO_STATIC_PATHS = ['/privacy', '/terms', '/advertise', '/trending', '/videos', '/live', '/archives', '/community', '/contact', '/submit', '/notices', '/notices/submit'];
 
 function registerSeoRoutes(getRawHtml: () => string, finalizeHtml?: (url: string, html: string) => Promise<string>) {
   const finalize = (url: string, html: string) => (finalizeHtml ? finalizeHtml(url, html) : Promise.resolve(html));
